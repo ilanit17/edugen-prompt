@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ביקור מפקחת – בית ספר חופית – חינוך לשוני תשפ"ו</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root {
+  --navy:    #0d2340;
+  --navy2:   #1d4a8a;
+  --navy3:   #162e58;
+  --gold:    #c8982a;
+  --gold2:   #e8b84b;
+  --gold3:   #f5d07a;
+  --bg:      #f8f7f4;
+  --surface: #ffffff;
+  --ink:     #1a1a2e;
+  --muted:   #64748b;
+  --border:  #e5e2da;
+
+  --p1: #1d7a4e;
+  --p2: #1a5fb5;
+  --p3: #b06c00;
+  --p4: #a03030;
+  --p5: #6b3fa0;
+
+  --ease-out: cubic-bezier(.22,.68,0,1.2);
+  --dur: .55s;
+}
+
+/* ══════════════════════════════════════════
+   RESET + BASE
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #0a1628;
+  font-family: 'Heebo', sans-serif;
+  direction: rtl;
+}
+
+/* ══════════════════════════════════════════
+   PRESENTATION SHELL — strict 16:9
+══════════════════════════════════════════ */
+.pres {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(56.25vw, 100vh);
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* ══════════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════════ */
+.progress-bar {
+  position: absolute;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold2));
+  z-index: 200;
+  transition: width .4s ease;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px rgba(232,184,75,.6);
+}
+
+/* ══════════════════════════════════════════
+   SLIDES
+══════════════════════════════════════════ */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(.985);
+  transition: opacity var(--dur) ease, transform var(--dur) var(--ease-out);
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: none;
+}
+.slide.exit {
+  opacity: 0;
+  transform: translateY(-16px) scale(.985);
+}
+
+/* ══════════════════════════════════════════
+   ANIMATED CONTENT — stagger via nth-child
+══════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(18px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+@keyframes scaleIn {
+  from { opacity:0; transform:scale(.88); }
+  to   { opacity:1; transform:scale(1); }
+}
+@keyframes slideRight {
+  from { opacity:0; transform:translateX(24px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.slide.active .anim { animation: fadeUp .5s both; }
+.slide.active .anim-1 { animation-delay: .05s; }
+.slide.active .anim-2 { animation-delay: .12s; }
+.slide.active .anim-3 { animation-delay: .19s; }
+.slide.active .anim-4 { animation-delay: .26s; }
+.slide.active .anim-5 { animation-delay: .33s; }
+.slide.active .anim-6 { animation-delay: .40s; }
+.slide.active .anim-scale { animation: scaleIn .5s .1s both; }
+.slide.active .bar-fill  { animation: barGrow .7s .2s both; transform-origin: right center; }
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+.nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2%;
+  height: 6%;
+  background: linear-gradient(180deg, transparent 0%, rgba(10,22,40,.95) 100%);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.nav-btn {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff;
+  border-radius: 8px;
+  padding: .35% 2.2%;
+  font-family: 'Heebo', sans-serif;
+  font-size: 1.05vw;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .3px;
+}
+.nav-btn:hover { background: rgba(255,255,255,.2); transform: scale(1.04); }
+.nav-btn:disabled { opacity: .25; cursor: default; transform: none; }
+
+.dots {
+  display: flex;
+  gap: .55vw;
+  align-items: center;
+}
+.dot {
+  width: .55vw; height: .55vw;
+  border-radius: 50%;
+  background: rgba(255,255,255,.25);
+  cursor: pointer;
+  transition: all .3s;
+}
+.dot.active {
+  background: var(--gold2);
+  transform: scale(1.6);
+  box-shadow: 0 0 6px rgba(232,184,75,.7);
+}
+
+.slide-counter {
+  font-size: .95vw;
+  color: rgba(255,255,255,.4);
+  font-weight: 300;
+  min-width: 5vw;
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════
+   SHARED HEADER
+══════════════════════════════════════════ */
+.slide-hdr {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: #fff;
+  padding: 1.1% 3% .9%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  border-bottom: 2px solid var(--gold);
+  position: relative;
+  overflow: hidden;
+}
+.slide-hdr::after {
+  content: '';
+  position: absolute;
+  left: -5%;
+  top: -50%;
+  width: 35%;
+  height: 200%;
+  background: rgba(255,255,255,.03);
+  transform: skewX(-15deg);
+}
+.slide-hdr h2 { font-size: 1.7vw; font-weight: 900; letter-spacing: -.3px; }
+.slide-hdr .hdr-sub { font-size: .78vw; opacity: .55; font-weight: 300; margin-top: 2px; }
+.hdr-right { display: flex; gap: .6vw; align-items: center; }
+.hdr-badge {
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 20px;
+  padding: .3% 1.4%;
+  font-size: .78vw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hdr-badge.gold {
+  background: rgba(200,152,42,.25);
+  border-color: rgba(200,152,42,.4);
+  color: var(--gold3);
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 1 – COVER
+══════════════════════════════════════════ */
+.s-cover {
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.cover-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 90% 70% at 15% 25%, rgba(29,74,138,.6) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(200,152,42,.18) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 50% 100%, rgba(13,35,64,.9) 0%, transparent 60%),
+    linear-gradient(150deg, #071525 0%, #0d2340 40%, #162e58 70%, #0a1c35 100%);
+}
+/* decorative grid */
+.cover-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 4vw 4vw;
+}
+/* decorative circles */
+.cover-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(200,152,42,.12);
+  animation: pulseCircle 6s ease-in-out infinite;
+}
+.cover-circle:nth-child(1) { width:55vw; height:55vw; top:-15vw; right:-12vw; animation-delay:0s; }
+.cover-circle:nth-child(2) { width:38vw; height:38vw; top:-5vw;  right:-2vw;  animation-delay:1s; border-color:rgba(29,74,138,.2); }
+.cover-circle:nth-child(3) { width:22vw; height:22vw; bottom:5vw; left:8vw;   animation-delay:2s; }
+@keyframes pulseCircle {
+  0%,100% { opacity:.4; transform:scale(1); }
+  50%      { opacity:.7; transform:scale(1.03); }
+}
+
+.cover-content {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 0 8%;
+}
+.cover-eyebrow {
+  font-size: .85vw;
+  letter-spacing: 3.5px;
+  color: var(--gold2);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 2%;
+  opacity: .9;
+  animation: fadeUp .6s .1s both;
+}
+.cover-title {
+  font-size: 4.2vw;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.12;
+  margin-bottom: 1.2%;
+  animation: fadeUp .6s .2s both;
+  letter-spacing: -.5px;
+}
+.cover-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--gold2) 0%, var(--gold3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.cover-subtitle {
+  font-size: 1.4vw;
+  color: rgba(255,255,255,.6);
+  font-weight: 300;
+  margin-bottom: 3.5%;
+  animation: fadeUp .6s .3s both;
+}
+.cover-divider {
+  width: 6vw; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 3.5%;
+  animation: fadeIn .6s .35s both;
+}
+.cover-quote {
+  font-size: 1.1vw;
+  color: rgba(255,255,255,.75);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.7;
+  animation: fadeUp .6s .4s both;
+  max-width: 40vw;
+  margin: 0 auto;
+}
+.cover-quote cite {
+  display: block;
+  font-size: .75em;
+  font-style: normal;
+  color: var(--gold2);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+.cover-pills {
+  position: absolute;
+  bottom: 8%;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2vw;
+  z-index: 2;
+  animation: fadeUp .6s .55s both;
+}
+.cover-pill {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 30px;
+  padding: .5% 1.8%;
+  font-size: .85vw;
+  color: rgba(255,255,255,.8);
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; gap: 5px;
+}
+.cover-pill strong { color: var(--gold2); font-weight: 800; }
+
+/* ══════════════════════════════════════════
+   SLIDE 2 – SCHOOL IDENTITY
+══════════════════════════════════════════ */
+.s-identity {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.identity-body {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 0;
+  padding: 1.6% 2.5% 1.4%;
+  min-height: 0;
+}
+.identity-left {
+  padding-left: 2%;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3.5%;
+}
+.identity-right {
+  padding-right: 2%;
+  display: flex;
+  flex-direction: column;
+  gap: 3%;
+}
+.vision-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--navy2);
+  border-radius: .7vw;
+  padding: 4.5% 5.5%;
+  flex: 1;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.card-label {
+  font-size: .68vw;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  color: var(--navy2);
+  text-transform: uppercase;
+  margin-bottom: 5%;
+  display: flex; align-items: center; gap: 5px;
+}
+.card-label::before {
+  content: '';
+  width: 18px; height: 3px;
+  background: var(--gold);
+  display: inline-block;
+  border-radius: 2px;
+}
+.card-text {
+  font-size: .95vw;
+  line-height: 1.85;
+  color: var(--ink);
+  font-weight: 400;
+}
+.mission-card {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  border-radius: .7vw;
+  padding: 4.5% 5.5%;
+  color: #fff;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(13,35,64,.25);
+}
+.mission-card::before {
+  content: '"';
+  position: absolute;
+  top: -.5vw; left: 3%;
+  font-size: 8vw;
+  color: rgba(255,255,255,.06);
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5%;
+}
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .7vw;
+  padding: 4% 5%;
+  text-align: center;
+  border-top: 3px solid var(--navy2);
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  transition: transform .2s;
+}
+.stat-box:hover { transform: translateY(-2px); }
+.stat-num {
+  font-size: 2.5vw;
+  font-weight: 900;
+  color: var(--navy2);
+  line-height: 1;
+}
+.stat-lbl {
+  font-size: .7vw;
+  color: var(--muted);
+  margin-top: 5%;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5%;
+  flex: 1;
+}
+.pillar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .7vw;
+  padding: 4% 5%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8%;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  transition: box-shadow .2s;
+}
+.pillar:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.pillar-icon {
+  font-size: 1.5vw;
+  flex-shrink: 0;
+  margin-top: 1%;
+}
+.pillar-title {
+  font-size: .85vw;
+  font-weight: 800;
+  color: var(--navy2);
+  margin-bottom: 5%;
+}
+.pillar-desc {
+  font-size: .7vw;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 3 – TEAM
+══════════════════════════════════════════ */
+.s-team {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.team-body {
+  padding: 1.4% 2.5% 1.2%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5%;
+  min-height: 0;
+}
+.section-label {
+  font-size: .68vw;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1.8%;
+  flex: 1;
+  min-height: 0;
+}
+.teacher-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .8vw;
+  padding: 4% 3%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5%;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  transition: all .25s;
+  position: relative;
+}
+.teacher-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--navy2), var(--gold));
+}
+.teacher-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.1);
+}
+.teacher-avatar {
+  width: 3.2vw; height: 3.2vw;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy2), var(--navy3));
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.05vw;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(13,35,64,.3);
+}
+.teacher-name {
+  font-size: .72vw;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.teacher-grades {
+  font-size: .6vw;
+  color: var(--muted);
+  font-weight: 500;
+}
+.teacher-tag {
+  background: #eef3fb;
+  color: var(--navy2);
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: .58vw;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+.dev-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2%;
+  flex-shrink: 0;
+}
+.dev-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .7vw;
+  padding: 3% 4%;
+  display: flex;
+  gap: 4%;
+  align-items: flex-start;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.dev-year {
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  color: #fff;
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: .7vw;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(13,35,64,.25);
+}
+.dev-text {
+  font-size: .7vw;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 4 – COORDINATOR
+══════════════════════════════════════════ */
+.s-coordinator {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.coord-body {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+  padding: 1.2% 2% .9%;
+  min-height: 0;
+}
+.coord-left {
+  padding-left: 1.5%;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2%;
+}
+.domains-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1.8%;
+  flex: 1;
+  min-height: 0;
+}
+.domain {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--color);
+  border-radius: .6vw;
+  padding: 3.5% 4.5%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  transition: box-shadow .2s;
+}
+.domain:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.domain-head {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 3.5%; flex-shrink: 0;
+}
+.domain-icon {
+  width: 2vw; height: 2vw;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color) 12%, transparent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1vw;
+  flex-shrink: 0;
+}
+.domain-title { font-size: 1vw; font-weight: 800; color: var(--color); line-height: 1.2; }
+.domain-items { display: flex; flex-direction: column; gap: 5%; flex: 1; }
+.di {
+  display: flex; align-items: flex-start; gap: 5px;
+  font-size: .78vw; color: var(--ink); line-height: 1.5;
+}
+.di::before {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--color);
+  margin-top: .38vw;
+  flex-shrink: 0;
+}
+
+.coord-right {
+  padding-right: 1.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5%;
+}
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .8vw;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+.profile-head {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: #fff;
+  padding: 3.5% 5% 3%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.profile-name { font-size: 1.5vw; font-weight: 900; }
+.profile-role { font-size: .8vw; opacity: .6; font-weight: 300; margin-top: 3px; }
+.profile-badge {
+  background: rgba(255,255,255,.15);
+  border-radius: 20px; padding: 2px 10px;
+  font-size: .82vw; font-weight: 700;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.profile-body {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+}
+.stat-cell {
+  padding: 4% 5%;
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+}
+.stat-cell:last-child { border-left: none; }
+.sc-label { font-size: .68vw; font-weight: 700; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 3px; }
+.sc-value { font-size: 1vw; font-weight: 900; color: var(--ink); line-height: 1.2; }
+.sc-sub { font-size: .65vw; color: var(--muted); margin-top: 2px; }
+
+.scope-card {
+  background: linear-gradient(135deg, #eef4ff, #f0f6ff);
+  border: 1px solid #c0d4f5;
+  border-right: 3px solid var(--navy2);
+  border-radius: .6vw;
+  padding: 2.5% 4%;
+  flex-shrink: 0;
+}
+.scope-lbl { font-size: .68vw; font-weight: 900; color: var(--navy2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.scope-txt { font-size: .85vw; color: var(--ink); line-height: 1.7; }
+
+.training-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .8vw;
+  overflow: hidden;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.training-head {
+  background: #1e2f4a;
+  color: #fff;
+  padding: 2.5% 5%;
+  font-size: .88vw;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.training-body { padding: 3% 5%; flex: 1; display: flex; flex-direction: column; gap: 5%; }
+.year-row {
+  display: grid; grid-template-columns: 5.5vw 1fr; gap: 3%; align-items: start;
+}
+.year-tag {
+  font-size: .82vw; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  border-radius: 5px; padding: 2px 6px;
+  text-align: center; white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(13,35,64,.2);
+}
+.year-content { font-size: .78vw; color: var(--ink); line-height: 1.6; }
+
+/* ══════════════════════════════════════════
+   SLIDES 5-8 – PROFILES (shared)
+══════════════════════════════════════════ */
+.s-profile {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.profile-body-area {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4% 2.5% 1.2%;
+  gap: 2%;
+}
+.grade-cols {
+  display: grid;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+.grade-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5%;
+  padding: 0 1.5%;
+  min-height: 0;
+}
+.grade-col:not(:last-child) { border-left: 1px solid var(--border); }
+.grade-title {
+  font-size: .78vw;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: var(--navy2);
+  text-transform: uppercase;
+  padding-bottom: 2%;
+  border-bottom: 2px solid var(--navy2);
+  flex-shrink: 0;
+}
+.cards-row {
+  display: grid;
+  gap: 2.5%;
+  flex: 1;
+  min-height: 0;
+}
+.class-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .8vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  transition: box-shadow .2s;
+}
+.class-card:hover { box-shadow: 0 5px 18px rgba(0,0,0,.1); }
+.card-head {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: #fff;
+  padding: 5% 7% 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.card-cn { font-size: 1.25vw; font-weight: 800; }
+.card-ct { font-size: .62vw; opacity: .6; font-weight: 300; margin-top: 3px; }
+.card-badge {
+  background: rgba(255,255,255,.18);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: .62vw;
+  font-weight: 700;
+}
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 5% 6%;
+  gap: 5%;
+  min-height: 0;
+}
+.card-body.horiz {
+  flex-direction: row;
+  align-items: center;
+  gap: 5%;
+}
+.donut-wrap {
+  position: relative;
+  width: 55%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+.donut-wrap.lg { width: 42%; }
+.donut-wrap canvas { width: 100% !important; height: 100% !important; }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.donut-center .big { font-size: 1.4vw; font-weight: 900; color: var(--ink); line-height: 1; }
+.donut-center .sm  { font-size: .55vw; color: var(--muted); margin-top: 2px; }
+.donut-center .big.xl { font-size: 1.8vw; }
+.donut-center .sm.xl  { font-size: .62vw; }
+
+.bars {
+  display: flex; flex-direction: column;
+  gap: 5%; flex: 1;
+  min-height: 0;
+  justify-content: center;
+}
+.bar-row { display: flex; align-items: center; gap: 5%; }
+.bar-tag { font-size: .64vw; font-weight: 700; color: var(--color); min-width: 3vw; }
+.bar-track { flex: 1; background: #ede9e2; border-radius: 4px; height: .6vw; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 4px; background: var(--color); opacity: .9; transform-origin: right center; }
+.bar-num   { font-size: .64vw; font-weight: 700; color: var(--ink); min-width: 1.5vw; text-align: left; }
+
+.p-legend { display: flex; gap: 1.2vw; align-items: center; }
+.p-leg { display: flex; align-items: center; gap: 5px; font-size: .72vw; color: rgba(255,255,255,.75); }
+.p-leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+/* ══════════════════════════════════════════
+   SLIDE 9 – READING CHALLENGE
+══════════════════════════════════════════ */
+.s-reading {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.reading-body {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0;
+  padding: 1.4% 2.5% 1.2%;
+  min-height: 0;
+}
+.reading-left {
+  padding-left: 2%;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+}
+.reading-right {
+  padding-right: 2%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5%;
+}
+.alert-card {
+  background: linear-gradient(135deg, #5e1010 0%, #8b1a1a 100%);
+  color: #fff;
+  border-radius: .8vw;
+  padding: 6% 7%;
+  flex-shrink: 0;
+  box-shadow: 0 6px 24px rgba(94,16,16,.4);
+  position: relative;
+  overflow: hidden;
+}
+.alert-card::after {
+  content: '!';
+  position: absolute;
+  left: 5%; top: 50%;
+  transform: translateY(-50%);
+  font-size: 8vw;
+  color: rgba(255,255,255,.05);
+  font-weight: 900;
+  line-height: 1;
+}
+.alert-num {
+  font-size: 4.5vw;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd0d0;
+  text-shadow: 0 2px 10px rgba(0,0,0,.2);
+}
+.alert-label {
+  font-size: 1vw;
+  font-weight: 700;
+  margin-top: 2%;
+  opacity: .9;
+  line-height: 1.4;
+}
+.alert-sub {
+  font-size: .72vw;
+  opacity: .65;
+  margin-top: 3%;
+  line-height: 1.65;
+}
+.milestones {
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  flex: 1;
+}
+.milestone {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .6vw;
+  padding: 3% 4%;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.04);
+}
+.milestone-dot {
+  width: .75vw; height: .75vw;
+  border-radius: 50%;
+  background: var(--navy2);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(29,74,138,.15);
+}
+.milestone-text { font-size: .75vw; color: var(--ink); line-height: 1.5; }
+
+.action-plan-label {
+  font-size: .68vw;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2%;
+  flex: 1;
+  min-height: 0;
+}
+.action-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--color);
+  border-radius: .7vw;
+  padding: 3.5% 4.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.action-title {
+  font-size: .85vw;
+  font-weight: 800;
+  color: var(--color);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.action-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5%;
+  flex: 1;
+}
+.action-item {
+  font-size: .7vw;
+  color: var(--ink);
+  line-height: 1.55;
+  padding-right: 8px;
+  border-right: 2px solid color-mix(in srgb, var(--color) 28%, transparent);
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 10 – EXCELLENCE
+══════════════════════════════════════════ */
+.s-excellence {
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.exc-body {
+  padding: 1.4% 2.5% 1.2%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2%;
+  min-height: 0;
+}
+.exc-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  border-radius: .8vw;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,.07);
+}
+.exc-category {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: #fff;
+  padding: 3.5% 5%;
+  font-size: .92vw;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.exc-category-icon { font-size: 1.3vw; }
+.exc-items {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 3% 4%;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  flex: 1;
+}
+.exc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: .8vw;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.exc-item::before {
+  content: '◆';
+  font-size: .4vw;
+  color: var(--gold);
+  margin-top: .5vw;
+  flex-shrink: 0;
+}
+.exc-highlight {
+  font-weight: 800;
+  color: var(--navy2);
+}
+
+/* ══════════════════════════════════════════
+   SLIDE 11 – CLOSING
+══════════════════════════════════════════ */
+.s-closing {
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.closing-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 50%, rgba(29,74,138,.55) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 35% at 82% 18%, rgba(200,152,42,.22) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 15% 80%, rgba(29,74,138,.3) 0%, transparent 60%);
+}
+.closing-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 4vw 4vw;
+}
+.closing-content {
+  position: relative; z-index: 2;
+  text-align: center;
+}
+.closing-title {
+  font-size: 3.2vw;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 1.5%;
+  animation: fadeUp .6s .1s both;
+  letter-spacing: -.3px;
+}
+.closing-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--gold2), var(--gold3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.closing-subtitle {
+  font-size: 1.2vw;
+  color: rgba(255,255,255,.55);
+  margin-bottom: 4%;
+  animation: fadeUp .6s .2s both;
+}
+.closing-divider {
+  width: 9vw; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 4%;
+  animation: fadeIn .6s .3s both;
+}
+.closing-stats {
+  display: flex;
+  gap: 5vw;
+  justify-content: center;
+  animation: fadeUp .6s .35s both;
+}
+.closing-stat-num {
+  font-size: 2.8vw;
+  font-weight: 900;
+  color: var(--gold2);
+  line-height: 1;
+}
+.closing-stat-lbl {
+  font-size: .82vw;
+  color: rgba(255,255,255,.5);
+  margin-top: 5%;
+  letter-spacing: .5px;
+}
+.closing-tagline {
+  font-size: 1.05vw;
+  color: rgba(255,255,255,.4);
+  margin-top: 4%;
+  animation: fadeIn .6s .5s both;
+  font-weight: 300;
+  letter-spacing: .5px;
+}
+</style>
+</head>
+<body>
+
+<div class="pres" id="pres">
+<div class="progress-bar" id="progressBar" style="width:9.09%"></div>
+
+<!-- ═══════════════════════════ SLIDE 1 – COVER ═══════════════════════════ -->
+<div class="slide s-cover active" data-slide="0">
+  <div class="cover-bg"></div>
+  <div class="cover-grid"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-content">
+    <div class="cover-eyebrow">מצגת מלווה לביקור מפקחת ומדריכה מחוזית</div>
+    <div class="cover-title">חינוך לשוני<br><em>בית ספר חופית</em></div>
+    <div class="cover-subtitle">ביקור מפקחת ומדריכה מחוזית · שנה"ל תשפ"ו</div>
+    <div class="cover-divider"></div>
+    <div class="cover-quote">
+      גבולות שפתי — משמעם גבולות עולמי
+      <cite>לודוויג ויטגנשטיין</cite>
+    </div>
+  </div>
+  <div class="cover-pills">
+    <div class="cover-pill">🏫 <span>בית ספר חופית · <strong>אשדוד</strong></span></div>
+    <div class="cover-pill">📅 <span>תשפ"ו · <strong>פברואר 2026</strong></span></div>
+    <div class="cover-pill">🎓 <span><strong>13 כיתות</strong> · 430 תלמידים</span></div>
+    <div class="cover-pill">👩‍🏫 <span><strong>7 מורות</strong> שפה</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 2 – IDENTITY ═══════════════════════════ -->
+<div class="slide s-identity" data-slide="1">
+  <div class="slide-hdr">
+    <div>
+      <h2 class="anim anim-1">תעודת זהות בית ספרית</h2>
+      <div class="hdr-sub anim anim-2">חזון, שליחות ועמודי התווך</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">בית ספר חופית · אשדוד</div>
+    </div>
+  </div>
+  <div class="identity-body">
+    <div class="identity-left">
+      <div class="vision-card anim anim-2">
+        <div class="card-label">חזון בית הספר</div>
+        <div class="card-text">בית ספר חופית, בית חינוך המקיים אקלים של כבוד הדדי והכלה, מטפח מצוינות אישית ואקדמית בקרב צוותו ותלמידיו.</div>
+      </div>
+      <div class="mission-card anim anim-3">
+        <div class="card-label" style="color:rgba(255,255,255,.7)">שליחות</div>
+        <div class="card-text" style="color:rgba(255,255,255,.88)">שאיפתנו לחנך ולהצמיח בוגר סקרן, פעיל, מעורב ויוזם, הפועל בסביבה ערכית למען עצמו, למען זולתו ולמען סביבתו.</div>
+      </div>
+    </div>
+    <div class="identity-right">
+      <div class="stat-row anim anim-2">
+        <div class="stat-box">
+          <div class="stat-num">430</div>
+          <div class="stat-lbl">תלמידים</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">13</div>
+          <div class="stat-lbl">כיתות</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">א׳–ו׳</div>
+          <div class="stat-lbl">שכבות לימוד</div>
+        </div>
+      </div>
+      <div class="pillar-grid anim anim-3">
+        <div class="pillar">
+          <div class="pillar-icon">📚</div>
+          <div>
+            <div class="pillar-title">מצוינות אקדמית</div>
+            <div class="pillar-desc">פיתוח מיומנויות לשוניות, קריאה וכתיבה יוצרת בכל שכבות הגיל</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🤝</div>
+          <div>
+            <div class="pillar-title">הכלה ושייכות</div>
+            <div class="pillar-desc">אקלים של כבוד הדדי ומענה דיפרנציאלי לכל לומד</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🌱</div>
+          <div>
+            <div class="pillar-title">יזמות וחדשנות</div>
+            <div class="pillar-desc">פדגוגיה חדשנית ושילוב כלים דיגיטליים בהוראת השפה</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🏘️</div>
+          <div>
+            <div class="pillar-title">קהילה ומעורבות</div>
+            <div class="pillar-desc">שותפות הורים, קשרים עירוניים ומנהיגות תלמידים</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 3 – TEAM ═══════════════════════════ -->
+<div class="slide s-team" data-slide="2">
+  <div class="slide-hdr">
+    <div>
+      <h2>צוות החינוך הלשוני – פיתוח מקצועי</h2>
+      <div class="hdr-sub">מורות שפה, מחנכות ובעלי תפקידים</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge gold">תשפ"ו · 7 מורות שפה</div>
+    </div>
+  </div>
+  <div class="team-body">
+    <div class="section-label anim anim-1">מורות המלמדות שפה</div>
+    <div class="teacher-grid">
+      <div class="teacher-card anim anim-1">
+        <div class="teacher-avatar">לח</div>
+        <div class="teacher-name">לינדה חזוט גורן</div>
+        <div class="teacher-grades">שכבת א׳</div>
+        <div class="teacher-tag">א 1</div>
+      </div>
+      <div class="teacher-card anim anim-2">
+        <div class="teacher-avatar">אנ</div>
+        <div class="teacher-name">אפרת נקש</div>
+        <div class="teacher-grades">שכבת א׳</div>
+        <div class="teacher-tag">א 2</div>
+      </div>
+      <div class="teacher-card anim anim-3">
+        <div class="teacher-avatar">רר</div>
+        <div class="teacher-name">רחלי רוקח</div>
+        <div class="teacher-grades">שכבות ב׳, ה׳</div>
+        <div class="teacher-tag">ב 1 · ה 3</div>
+      </div>
+      <div class="teacher-card anim anim-4">
+        <div class="teacher-avatar">כל</div>
+        <div class="teacher-name">כוכי לוגסי</div>
+        <div class="teacher-grades">שכבת ג׳</div>
+        <div class="teacher-tag">ג 1 · ג 2</div>
+      </div>
+      <div class="teacher-card anim anim-5">
+        <div class="teacher-avatar">עא</div>
+        <div class="teacher-name">עדן אוחיון</div>
+        <div class="teacher-grades">שכבות ד׳, ה׳</div>
+        <div class="teacher-tag">ד 1 · ה 2</div>
+      </div>
+      <div class="teacher-card anim anim-6">
+        <div class="teacher-avatar">קג</div>
+        <div class="teacher-name">קרן גיגי</div>
+        <div class="teacher-grades">שכבות ד׳, ה׳</div>
+        <div class="teacher-tag">ד 2 · ה 1</div>
+      </div>
+      <div class="teacher-card anim anim-6" style="animation-delay:.47s">
+        <div class="teacher-avatar">שג</div>
+        <div class="teacher-name">שרית גולדמן</div>
+        <div class="teacher-grades">שכבת ו׳</div>
+        <div class="teacher-tag">ו 1</div>
+      </div>
+    </div>
+    <div class="section-label anim anim-3">ציר פיתוח מקצועי – צוות השפה</div>
+    <div class="dev-timeline">
+      <div class="dev-card anim anim-4">
+        <div class="dev-year">תשפ"ד</div>
+        <div class="dev-text">חופית – קידום והטמעת ידע, מיומנות וערכים בשילוב פדגוגיה חדשנית בהוראת השפה</div>
+      </div>
+      <div class="dev-card anim anim-5">
+        <div class="dev-year">תשפ"ה</div>
+        <div class="dev-text">קהילת רכזות הערכה ומדידה · מדריכה: אלה לב (7 שעות) · מיקוד שכבות ג׳–ד׳, ו׳</div>
+      </div>
+      <div class="dev-card anim anim-6">
+        <div class="dev-year">תשפ"ו</div>
+        <div class="dev-text">טיפוח מצוינות באוריינות הלשונית ד׳–ו׳ · שנה ראשונה לנתנאלה כרכזת שפה בית ספרית</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 4 – COORDINATOR ═══════════════════════════ -->
+<div class="slide s-coordinator" data-slide="3">
+  <div class="slide-hdr">
+    <div>
+      <h2>רכזת השפה – הגדרת תפקיד ותחומי אחריות</h2>
+      <div class="hdr-sub">בית ספר חופית · חינוך לשוני יסודי · תשפ"ו</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge gold">נתנאלה אליצור</div>
+      <div class="hdr-badge">שנה ראשונה בתפקיד</div>
+    </div>
+  </div>
+  <div class="coord-body">
+    <div class="coord-left">
+      <div class="section-label anim anim-1">שישה תחומי אחריות מרכזיים</div>
+      <div class="domains-grid">
+        <div class="domain anim anim-2" style="--color:#1d7a4e">
+          <div class="domain-head"><div class="domain-icon">📚</div><div class="domain-title">הובלה פדגוגית</div></div>
+          <div class="domain-items">
+            <div class="di">הובלת תחום החינוך הלשוני בהלימה לתוכנית הלימודים ולמדיניות משרד החינוך</div>
+            <div class="di">קידום הוראה איכותית המעודדת חשיבה מסדר גבוה ולמידה משמעותית</div>
+            <div class="di">פיתוח תרבות בית ספרית של שיח לשוני, קריאה וכתיבה יוצרת</div>
+          </div>
+        </div>
+        <div class="domain anim anim-2" style="--color:#1a5fb5;animation-delay:.14s">
+          <div class="domain-head"><div class="domain-icon">📊</div><div class="domain-title">ניהול מבוסס נתונים</div></div>
+          <div class="domain-items">
+            <div class="di">ניטור שיטתי של מיפויי קריאה ופרופיל אורייני לכל שכבה</div>
+            <div class="di">ניתוח נתוני הערכה · הצגת ממצאים להנהלה ולצוות</div>
+            <div class="di">גזירת יעדים ובניית תוכנית עבודה מבוססת נתונים</div>
+          </div>
+        </div>
+        <div class="domain anim anim-3" style="--color:#7b3fa0">
+          <div class="domain-head"><div class="domain-icon">👥</div><div class="domain-title">ליווי והנחיית צוות</div></div>
+          <div class="domain-items">
+            <div class="di">מעקב אחר השתתפות הצוות בפיתוח מקצועי וליווי ביישום</div>
+            <div class="di">הובלת למידת עמיתים ופיתוח חומרי הוראה משותפים</div>
+            <div class="di">שיתוף פעולה עם רכזת ההכלה ומורת השילוב</div>
+          </div>
+        </div>
+        <div class="domain anim anim-3" style="--color:#b06c00;animation-delay:.27s">
+          <div class="domain-head"><div class="domain-icon">🎯</div><div class="domain-title">קידום הישגים</div></div>
+          <div class="domain-items">
+            <div class="di">בניית תוכניות התערבות ממוקדות לתלמידים מתקשים</div>
+            <div class="di">הובלת תוכניות העשרה ומצוינות לשונית</div>
+            <div class="di">הגדרת צמתי הערכה ובניית מענים דיפרנציאליים</div>
+          </div>
+        </div>
+        <div class="domain anim anim-4" style="--color:#8b2020">
+          <div class="domain-head"><div class="domain-icon">🌱</div><div class="domain-title">פיתוח מקצועי</div></div>
+          <div class="domain-items">
+            <div class="di">הובלת קהילת שפה בית ספרית לאורך השנה</div>
+            <div class="di">התעדכנות שוטפת בחידושים פדגוגיים והטמעתם</div>
+            <div class="di">שילוב כלים דיגיטליים ובינה מלאכותית בהוראת השפה</div>
+          </div>
+        </div>
+        <div class="domain anim anim-4" style="--color:#2e7d8a;animation-delay:.4s">
+          <div class="domain-head"><div class="domain-icon">🤝</div><div class="domain-title">שותפויות</div></div>
+          <div class="domain-items">
+            <div class="di">עבודה בשותפות עם מנהלת ביה"ס, מפקחת ומדריכה מחוזית</div>
+            <div class="di">חיבור עם גורמים חוץ בית ספריים – עירייה ורשות</div>
+            <div class="di">פיתוח מנגנוני שיתוף פעולה עם הורים לחיזוק האוריינות</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="coord-right">
+      <div class="profile-card anim anim-2">
+        <div class="profile-head">
+          <div>
+            <div class="profile-name">נתנאלה אליצור</div>
+            <div class="profile-role">מחנכת ד׳ חינוך מיוחד · רכזת שפה · רכזת הערכה ומדידה</div>
+          </div>
+          <div class="profile-badge">ותק 20 שנה</div>
+        </div>
+        <div class="profile-body">
+          <div class="stat-cell">
+            <div class="sc-label">השכלה</div>
+            <div class="sc-value">ב"א</div>
+            <div class="sc-sub">חנ"מ רב-גילאי</div>
+          </div>
+          <div class="stat-cell">
+            <div class="sc-label">תואר נוסף</div>
+            <div class="sc-value">מ"א</div>
+            <div class="sc-sub">הערכה ומדידה</div>
+          </div>
+          <div class="stat-cell">
+            <div class="sc-label">תפקיד</div>
+            <div class="sc-value">שנה א׳</div>
+            <div class="sc-sub">רכזת שפה</div>
+          </div>
+        </div>
+      </div>
+      <div class="scope-card anim anim-3">
+        <div class="scope-lbl">סדירויות ביצוע</div>
+        <div class="scope-txt">קהילת שפה · מפגשי מליאה · ניטור הערכת קריאה · ניטור מיפויי הבנת הנקרא · ניהול נתונים שוטף</div>
+      </div>
+      <div class="training-card anim anim-4">
+        <div class="training-head">מסלול פיתוח מקצועי – ציר זמן</div>
+        <div class="training-body">
+          <div class="year-row">
+            <div class="year-tag">תשפ"ד</div>
+            <div class="year-content">חופית – קידום והטמעת ידע, מיומנות וערכים בשילוב פדגוגיה חדשנית</div>
+          </div>
+          <div class="year-row">
+            <div class="year-tag">תשפ"ה</div>
+            <div class="year-content">קהילת רכזות הערכה · הדרכה: אלה לב – 7 שעות · שכבות מיקוד ג׳–ד׳, ו׳</div>
+          </div>
+          <div class="year-row">
+            <div class="year-tag">תשפ"ו</div>
+            <div class="year-content"><strong>טיפוח מצוינות באוריינות הלשונית ד׳–ו׳</strong> · שנה ראשונה כרכזת שפה</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 5 – PROFILE א ═══════════════════════════ -->
+<div class="slide s-profile" data-slide="4">
+  <div class="slide-hdr">
+    <div>
+      <h2>פרופיל אורייני – שכבת א׳</h2>
+      <div class="hdr-sub">ניטור חודשי · פרופילים 1–4</div>
+    </div>
+    <div class="hdr-right">
+      <div class="p-legend">
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1d7a4e"></div>פרופיל 1</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1a5fb5"></div>פרופיל 2</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#b06c00"></div>פרופיל 3</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#a03030"></div>פרופיל 4</div>
+      </div>
+      <div class="hdr-badge">פברואר 2026</div>
+    </div>
+  </div>
+  <div class="profile-body-area">
+    <div class="grade-cols" style="grid-template-columns:1fr 1fr; flex:1; min-height:0;" id="alef-cards"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 6 – PROFILES ב-ג ═══════════════════════════ -->
+<div class="slide s-profile" data-slide="5">
+  <div class="slide-hdr">
+    <div>
+      <h2>פרופיל אורייני – שכבות ב׳–ג׳</h2>
+      <div class="hdr-sub">ניטור חודשי · כל הכיתות</div>
+    </div>
+    <div class="hdr-right">
+      <div class="p-legend">
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1d7a4e"></div>פ׳1</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1a5fb5"></div>פ׳2</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#b06c00"></div>פ׳3</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#a03030"></div>פ׳4</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#6b3fa0"></div>פ׳5</div>
+      </div>
+      <div class="hdr-badge">פברואר 2026</div>
+    </div>
+  </div>
+  <div class="profile-body-area">
+    <div class="grade-cols" style="grid-template-columns:1fr 1fr; flex:1; min-height:0;" id="bet-gimel-cols"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 7 – PROFILES ד-ה ═══════════════════════════ -->
+<div class="slide s-profile" data-slide="6">
+  <div class="slide-hdr">
+    <div>
+      <h2>פרופיל אורייני – שכבות ד׳–ה׳</h2>
+      <div class="hdr-sub">ניטור חודשי · כל הכיתות</div>
+    </div>
+    <div class="hdr-right">
+      <div class="p-legend">
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1d7a4e"></div>פ׳1</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1a5fb5"></div>פ׳2</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#b06c00"></div>פ׳3</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#a03030"></div>פ׳4</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#6b3fa0"></div>פ׳5</div>
+      </div>
+      <div class="hdr-badge">פברואר 2026</div>
+    </div>
+  </div>
+  <div class="profile-body-area">
+    <div class="grade-cols" style="grid-template-columns:1fr 1.5fr; flex:1; min-height:0;" id="dalet-hey-cols"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 8 – PROFILE ו ═══════════════════════════ -->
+<div class="slide s-profile" data-slide="7">
+  <div class="slide-hdr">
+    <div>
+      <h2>פרופיל אורייני – שכבת ו׳</h2>
+      <div class="hdr-sub">ניטור חודשי · כל הכיתות</div>
+    </div>
+    <div class="hdr-right">
+      <div class="p-legend">
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1d7a4e"></div>פ׳1</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#1a5fb5"></div>פ׳2</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#b06c00"></div>פ׳3</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#a03030"></div>פ׳4</div>
+        <div class="p-leg"><div class="p-leg-dot" style="background:#6b3fa0"></div>פ׳5</div>
+      </div>
+      <div class="hdr-badge">פברואר 2026</div>
+    </div>
+  </div>
+  <div class="profile-body-area">
+    <div class="grade-cols" style="grid-template-columns:1fr 1fr; flex:1; min-height:0;" id="vav-cards"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 9 – READING ═══════════════════════════ -->
+<div class="slide s-reading" data-slide="8">
+  <div class="slide-hdr">
+    <div>
+      <h2>מיפוי קריאה – אתגר ותוכנית עבודה</h2>
+      <div class="hdr-sub">ממצאים מספטמבר תשפ"ו ויעדים לשנה</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge gold">מיקוד שכבות ג׳–ה׳</div>
+    </div>
+  </div>
+  <div class="reading-body">
+    <div class="reading-left">
+      <div class="alert-card anim anim-2">
+        <div class="alert-num">40%+</div>
+        <div class="alert-label">מהתלמידים בשכבות ג׳–ה׳<br>אינם קוראים בצורה מדויקת</div>
+        <div class="alert-sub">ממצאי מיפוי קריאה ספטמבר תשפ"ו<br>בהלימה להישגים השכבתיים בשפה</div>
+      </div>
+      <div class="milestones">
+        <div class="milestone anim anim-3">
+          <div class="milestone-dot" style="background:#c8982a"></div>
+          <div class="milestone-text">⏱ <strong>ינואר</strong> – צומת הערכה ראשון · ניוד משאבים</div>
+        </div>
+        <div class="milestone anim anim-4">
+          <div class="milestone-dot" style="background:#1a5fb5"></div>
+          <div class="milestone-text">⏱ <strong>מרץ</strong> – צומת הערכה שני · בדיקת התקדמות</div>
+        </div>
+        <div class="milestone anim anim-5">
+          <div class="milestone-dot" style="background:#1d7a4e"></div>
+          <div class="milestone-text">⏱ <strong>מאי</strong> – צומת הערכה שלישי · מדידת תוצאות</div>
+        </div>
+      </div>
+    </div>
+    <div class="reading-right">
+      <div class="action-plan-label anim anim-1">תוכנית עבודה מערכתית</div>
+      <div class="action-grid">
+        <div class="action-card anim anim-2" style="--color:#1d7a4e">
+          <div class="action-title">🎯 מיפוי ומענה</div>
+          <div class="action-items">
+            <div class="action-item">פגישת עבודה עם צוותי השפה בשכבות ג׳–ה׳ לדיוק פרופיל תלמידים</div>
+            <div class="action-item">מיפוי התלמידים ומתן מענים המותאמים לכל לומד</div>
+            <div class="action-item">הקצאת משאבים לקידום הקריאה בשכבות המיקוד</div>
+          </div>
+        </div>
+        <div class="action-card anim anim-3" style="--color:#1a5fb5">
+          <div class="action-title">⏰ זמן ומשאבים</div>
+          <div class="action-items">
+            <div class="action-item">זמן דיפרנציאלי ודיוק משימות · תוכנית שבועית לקידום קריאה</div>
+            <div class="action-item">הקצאת שעתיים מתוך התקן (עד ינואר) ע"י מורת שפה</div>
+            <div class="action-item">שעות פרטניות · שעות תגבור · מיקוד הדרכה</div>
+          </div>
+        </div>
+        <div class="action-card anim anim-4" style="--color:#b06c00">
+          <div class="action-title">🏫 עוגנים בית ספריים</div>
+          <div class="action-items">
+            <div class="action-item">חונכות ספרייה · טקסט שבועי · קריאת בוקר</div>
+            <div class="action-item">מתקציב גפן: הוראה מתקנת "אות ועוד" · עוזרי חינוך</div>
+            <div class="action-item">מתנדבת מידיד לחינוך – מומחית להוראת קריאה</div>
+          </div>
+        </div>
+        <div class="action-card anim anim-5" style="--color:#6b3fa0">
+          <div class="action-title">🌐 שותפויות חיצוניות</div>
+          <div class="action-items">
+            <div class="action-item">השתתפות בתוכניות עירוניות לקידום הקריאה</div>
+            <div class="action-item">ליווי ע"י אילנית שוורץ – צוות ותלמידים</div>
+            <div class="action-item">שיתוף פעולה עם גורמי הרשות ועיריית אשדוד</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 10 – EXCELLENCE ═══════════════════════════ -->
+<div class="slide s-excellence" data-slide="9">
+  <div class="slide-hdr">
+    <div>
+      <h2>מצוינות עם נשמה הלכה למעשה</h2>
+      <div class="hdr-sub">יוזמות מצוינות בחינוך הלשוני – תשפ"ו</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">בית ספר חופית</div>
+    </div>
+  </div>
+  <div class="exc-body">
+    <div class="exc-col anim anim-2">
+      <div class="exc-category">
+        <span class="exc-category-icon">🚀</span>
+        מצוינות בחדשנות ויזמות
+      </div>
+      <div class="exc-items">
+        <div class="exc-item"><span><span class="exc-highlight">פודקאסט</span> – קידום השפה הדבורה, שכבת ג׳</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">בינה מלאכותית בשפה</span> – שילוב כלים דיגיטליים בהוראת השפה היסודית</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">ליווי ע"י אילנית שוורץ</span> – פיתוח מקצועי לצוות ולתלמידים</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">עוזרי חינוך</span> – תמיכה פרטנית בתהליכי ההוראה</span></div>
+      </div>
+    </div>
+    <div class="exc-col anim anim-3">
+      <div class="exc-category">
+        <span class="exc-category-icon">🏆</span>
+        מצוינות אקדמית
+      </div>
+      <div class="exc-items">
+        <div class="exc-item"><span><span class="exc-highlight">א"ל השד"ה</span> – השבחת ההוראה, צמצום פערים שכבות ב׳–ו׳</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">קהילת שפה</span> – השבחת ההוראה, שיתוף ולמידת עמיתים</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">"הקורא הטוב"</span> – תוכנית עידוד קריאה ופיתוח אוריינות</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">"אלוף השפה העברית"</span> – תחרות מצוינות לשונית</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">"מצעד הספרים"</span> – פסטיבל ספרות ועידוד קריאה</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">"אות ועוד"</span> – הוראה מתקנת מתקציב גפן</span></div>
+      </div>
+    </div>
+    <div class="exc-col anim anim-4">
+      <div class="exc-category">
+        <span class="exc-category-icon">💙</span>
+        מצוינות חברתית-ערכית
+      </div>
+      <div class="exc-items">
+        <div class="exc-item"><span><span class="exc-highlight">יומן מסע</span> – כתיבה רפלקטיבית, ביטוי עצמי ועיבוד חוויות</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">"מסע בין מילים"</span> – העשרת השפה, עידוד קריאה ג׳–ד׳</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">תוכנית עירונית לקריאה</span> – שותפות עם עיריית אשדוד</span></div>
+        <div class="exc-item"><span><span class="exc-highlight">חונכות ספרייה</span> – קשר בין-דורי וטיפוח אהבת הספר</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SLIDE 11 – CLOSING ═══════════════════════════ -->
+<div class="slide s-closing" data-slide="10">
+  <div class="closing-bg"></div>
+  <div class="closing-grid"></div>
+  <div class="closing-content">
+    <div class="closing-title">בית ספר חופית<br><em>שפה בלב – חינוך לשוני בפעולה</em></div>
+    <div class="closing-subtitle">תודה למפקחת ולמדריכה המחוזית על הביקור והליווי</div>
+    <div class="closing-divider"></div>
+    <div class="closing-stats">
+      <div class="closing-stat">
+        <div class="closing-stat-num">430</div>
+        <div class="closing-stat-lbl">תלמידים</div>
+      </div>
+      <div class="closing-stat">
+        <div class="closing-stat-num">13</div>
+        <div class="closing-stat-lbl">כיתות</div>
+      </div>
+      <div class="closing-stat">
+        <div class="closing-stat-num">7</div>
+        <div class="closing-stat-lbl">מורות שפה</div>
+      </div>
+      <div class="closing-stat">
+        <div class="closing-stat-num">6</div>
+        <div class="closing-stat-lbl">יוזמות מצוינות</div>
+      </div>
+    </div>
+    <div class="closing-tagline">מקור: מיפויי קריאה ופרופיל אורייני · בית ספר חופית · תשפ"ו</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ NAVIGATION ═══════════════════════════ -->
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>→ הקודמת</button>
+  <div class="dots" id="dots"></div>
+  <div class="slide-counter" id="counter">1 / 11</div>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">הבאה ←</button>
+</div>
+
+</div><!-- /pres -->
+
+<script>
+/* ═══ DATA ═══ */
+const P5 = ['#1d7a4e','#1a5fb5','#b06c00','#a03030','#6b3fa0'];
+const C5 = ['var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)'];
+const P4 = ['#1d7a4e','#1a5fb5','#b06c00','#a03030'];
+const C4 = ['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+
+const DATA_ALEF = [
+  { c:'א 1', t:'לינדה חזוט גורן', p:[7,13,9,2] },
+  { c:'א 2', t:'אפרת נקש',        p:[8,17,4,1] },
+];
+const DATA_BET_GIMEL = [
+  { grade:'שכבת ב׳', classes:[
+    { c:'ב 1', t:'רחלי רוקח',  p:[6,7,9,5,2] },
+    { c:'ב 2', t:'עדן לוי',    p:[7,8,5,6,3] },
+  ]},
+  { grade:'שכבת ג׳', classes:[
+    { c:'ג 1', t:'כוכי לוגסי', p:[10,8,2,4,3] },
+    { c:'ג 2', t:'כוכי לוגסי', p:[5,10,6,3,4] },
+  ]},
+];
+const DATA_DALET_HEY = [
+  { grade:'שכבת ד׳', classes:[
+    { c:'ד 1', t:'עדן אוחיון', p:[6,6,6,7,3] },
+    { c:'ד 2', t:'קרן גיגי',   p:[13,11,3,0,1] },
+  ]},
+  { grade:'שכבת ה׳', classes:[
+    { c:'ה 1', t:'קרן גיגי',    p:[11,10,2,0,0] },
+    { c:'ה 2', t:'עדן אוחיון',  p:[9,6,2,5,1] },
+    { c:'ה 3', t:'רחלי רוקח',   p:[8,7,5,2,3] },
+  ]},
+];
+const DATA_VAV = [
+  { c:'ו 1', t:'שרית גולדמן',  p:[18,6,0,4,5] },
+  { c:'ו 2', t:'אושרית + אלה', p:[9,11,0,11,2] },
+];
+
+/* ═══ BUILD CARD ═══ */
+const pendingCharts = {};
+
+function buildCard(cl, prefix, hex, css, horiz) {
+  const total = cl.p.reduce((a,b)=>a+b,0);
+  const maxV  = Math.max(...cl.p);
+  const cid   = prefix.replace(/[\s'׳]/g,'_');
+
+  const barsHtml = cl.p.map((n,i)=>`
+    <div class="bar-row">
+      <div class="bar-tag" style="--color:${css[i]}">פ׳${i+1}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="--color:${css[i]};width:${maxV>0?Math.round(n/maxV*100):0}%"></div>
+      </div>
+      <div class="bar-num">${n>0?n:'–'}</div>
+    </div>`).join('');
+
+  const card = document.createElement('div');
+  card.className = 'class-card';
+  const bodyClass = horiz ? 'card-body horiz' : 'card-body';
+  const dClass    = horiz ? 'donut-wrap lg'   : 'donut-wrap';
+  const bigClass  = horiz ? 'big xl'           : 'big';
+  const smClass   = horiz ? 'sm xl'            : 'sm';
+
+  card.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="card-cn">כיתה ${cl.c}</div>
+        <div class="card-ct">${cl.t}</div>
+      </div>
+      <div class="card-badge">${total} תלמידים</div>
+    </div>
+    <div class="${bodyClass}">
+      <div class="${dClass}" id="wrap_${cid}">
+        <canvas id="ch_${cid}"></canvas>
+        <div class="donut-center">
+          <div class="${bigClass}">${total}</div>
+          <div class="${smClass}">תלמידים</div>
+        </div>
+      </div>
+      <div class="bars">${barsHtml}</div>
+    </div>`;
+
+  pendingCharts[cid] = { cid, data: cl.p, hex };
+  return card;
+}
+
+/* Build slide א */
+(()=>{
+  const c = document.getElementById('alef-cards');
+  DATA_ALEF.forEach((cl,i)=>{ c.appendChild(buildCard(cl,`a_${i}`,P4,C4,true)); });
+})();
+
+/* Build slide ב-ג */
+(()=>{
+  const c = document.getElementById('bet-gimel-cols');
+  DATA_BET_GIMEL.forEach((g,gi)=>{
+    const col = document.createElement('div');
+    col.className = 'grade-col';
+    col.innerHTML = `<div class="grade-title">${g.grade}</div>`;
+    const row = document.createElement('div');
+    row.className = 'cards-row';
+    row.style.gridTemplateColumns='1fr 1fr';
+    g.classes.forEach((cl,ci)=>{ row.appendChild(buildCard(cl,`bg_${gi}_${ci}`,P5,C5,false)); });
+    col.appendChild(row);
+    c.appendChild(col);
+  });
+})();
+
+/* Build slide ד-ה */
+(()=>{
+  const c = document.getElementById('dalet-hey-cols');
+  DATA_DALET_HEY.forEach((g,gi)=>{
+    const col = document.createElement('div');
+    col.className = 'grade-col';
+    col.innerHTML = `<div class="grade-title">${g.grade}</div>`;
+    const row = document.createElement('div');
+    row.className = 'cards-row';
+    row.style.gridTemplateColumns = Array(g.classes.length).fill('1fr').join(' ');
+    g.classes.forEach((cl,ci)=>{ row.appendChild(buildCard(cl,`dh_${gi}_${ci}`,P5,C5,false)); });
+    col.appendChild(row);
+    c.appendChild(col);
+  });
+})();
+
+/* Build slide ו */
+(()=>{
+  const c = document.getElementById('vav-cards');
+  DATA_VAV.forEach((cl,i)=>{ c.appendChild(buildCard(cl,`v_${i}`,P5,C5,true)); });
+})();
+
+/* ═══ CHARTS ═══ */
+function drawChart(cid, data, hex) {
+  const canvas = document.getElementById('ch_'+cid);
+  const wrap   = document.getElementById('wrap_'+cid);
+  if (!canvas || !wrap || wrap.offsetWidth === 0) return false;
+  const s = wrap.offsetWidth;
+  canvas.width = s; canvas.height = s;
+  canvas.style.width = s+'px'; canvas.style.height = s+'px';
+  new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: data.map((_,i)=>`פ׳${i+1}`),
+      datasets: [{ data, backgroundColor: hex, borderWidth: 3, borderColor:'#fff', hoverOffset: 6 }]
+    },
+    options: {
+      cutout: '66%',
+      responsive: false,
+      maintainAspectRatio: false,
+      animation: { duration: 700 },
+      plugins: {
+        legend: { display: false },
+        tooltip: { rtl: true, callbacks: { label: i => ` פ׳${i.dataIndex+1}: ${i.raw} תלמידים` } }
+      }
+    }
+  });
+  return true;
+}
+
+/* ═══ NAVIGATION ═══ */
+const TOTAL   = 11;
+const PROFILE_SLIDES = new Set([4,5,6,7]);
+let current   = 0;
+const drawnSlides = new Set();
+
+const slides  = document.querySelectorAll('.slide');
+const dotsEl  = document.getElementById('dots');
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressBar = document.getElementById('progressBar');
+
+const SLIDE_TITLES = [
+  'כריכה','תעודת זהות','הצוות','רכזת שפה',
+  'פרופיל א׳','פרופיל ב׳-ג׳','פרופיל ד׳-ה׳','פרופיל ו׳',
+  'מיפוי קריאה','מצוינות','סיכום'
+];
+
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.title = SLIDE_TITLES[i] || '';
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n) {
+  if (n < 0 || n >= TOTAL) return;
+  slides[current].classList.remove('active');
+  dotsEl.querySelectorAll('.dot')[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  dotsEl.querySelectorAll('.dot')[current].classList.add('active');
+  counter.textContent = `${current+1} / ${TOTAL}`;
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === TOTAL - 1;
+  progressBar.style.width = `${((current+1)/TOTAL)*100}%`;
+
+  if (PROFILE_SLIDES.has(current) && !drawnSlides.has(current)) {
+    drawnSlides.add(current);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      Object.values(pendingCharts).forEach(({cid, data, hex}) => {
+        const el = document.getElementById('ch_'+cid);
+        if (el && !el.dataset.drawn) {
+          const ok = drawChart(cid, data, hex);
+          if (ok) el.dataset.drawn = '1';
+        }
+      });
+    }));
+  }
+}
+
+function navigate(dir) { goTo(current + dir); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowDown')  navigate(1);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp')    navigate(-1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End')  goTo(TOTAL - 1);
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.getElementById('pres').requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+counter.textContent = `1 / ${TOTAL}`;
+</script>
+</body>
+</html>
