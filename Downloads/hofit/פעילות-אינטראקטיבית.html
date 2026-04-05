@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>פעילות אינטראקטיבית — כתיבת פסקת טיעון</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      direction: rtl;
+      background: #f0f7fa;
+      color: #1f2937;
+      padding: 40px 20px;
+    }
+
+    .page { max-width: 860px; margin: 0 auto; }
+
+    .header-card {
+      background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+      border-radius: 20px;
+      padding: 30px 36px;
+      color: white;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 32px rgba(124,58,237,0.25);
+    }
+
+    .header-card .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 4px 16px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .header-card h1 { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .header-card .sub { font-size: 14px; opacity: 0.88; }
+
+    .progress-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+
+    .progress-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #9ca3af;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .progress-dot.done { background: #7c3aed; color: white; }
+    .progress-dot.current { background: #9333ea; color: white; box-shadow: 0 0 0 3px #c4b5fd; }
+
+    .progress-line { flex: 1; height: 3px; background: #e5e7eb; border-radius: 2px; }
+    .progress-line.done { background: #7c3aed; }
+
+    /* Activity card */
+    .activity {
+      display: none;
+      background: white;
+      border-radius: 20px;
+      padding: 32px 36px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      animation: slideIn 0.35s ease;
+    }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .activity.active { display: block; }
+
+    .act-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .act-num {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: white;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .act-type {
+      font-size: 12px; font-weight: 700;
+      background: #ede9fe; color: #6d28d9;
+      border-radius: 20px; padding: 3px 12px;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    .act-title { font-size: 19px; font-weight: 700; color: #111827; line-height: 1.4; }
+
+    /* MC */
+    .mc-options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+    .mc-btn {
+      padding: 13px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      font-family: inherit;
+      font-size: 15px;
+      color: #1f2937;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.2s;
+    }
+
+    .mc-btn:hover:not(:disabled) { border-color: #7c3aed; background: #faf5ff; }
+    .mc-btn.correct { border-color: #16a34a; background: #f0fdf4; color: #15803d; font-weight: 600; }
+    .mc-btn.wrong { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+    .mc-btn:disabled { cursor: default; }
+
+    /* Sort */
+    .sort-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .sort-item {
+      padding: 13px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      font-size: 15px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .sort-item:active { cursor: grabbing; box-shadow: 0 8px 24px rgba(0,0,0,0.12); transform: scale(1.01); }
+    .sort-item.dragging { opacity: 0.5; }
+    .sort-item.drag-over { border-color: #7c3aed; background: #faf5ff; }
+
+    .sort-handle { color: #9ca3af; font-size: 18px; }
+
+    .sort-item .item-num {
+      min-width: 26px; height: 26px;
+      background: #7c3aed; color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+
+    /* Fill blank */
+    .fill-para {
+      font-size: 16px;
+      line-height: 2.6;
+      color: #1f2937;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-top: 14px;
+    }
+
+    .fill-input {
+      border: none;
+      border-bottom: 2px solid #7c3aed;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      color: #7c3aed;
+      font-weight: 600;
+      width: 120px;
+      outline: none;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    /* Matching */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+
+    .match-item {
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      background: #f9fafb;
+    }
+
+    .match-item:hover { border-color: #7c3aed; background: #faf5ff; }
+    .match-item.selected { border-color: #7c3aed; background: #ede9fe; }
+    .match-item.matched { border-color: #16a34a; background: #f0fdf4; color: #15803d; cursor: default; }
+
+    .match-item.left { font-weight: 700; color: #111827; }
+    .match-item.right { color: #374151; }
+
+    /* Feedback */
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct-fb { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .feedback.wrong-fb { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .feedback.info-fb { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+    /* Source text */
+    .source-text {
+      background: #faf5ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 15px;
+      line-height: 1.9;
+      color: #1f2937;
+      margin-bottom: 16px;
+    }
+
+    /* Navigation */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .nav-btn {
+      padding: 10px 24px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary { background: #7c3aed; color: white; }
+    .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
+    .btn-primary:disabled { background: #d1d5db; cursor: not-allowed; transform: none; }
+
+    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn-secondary:hover { background: #e5e7eb; }
+
+    .score-badge {
+      background: #ede9fe;
+      color: #6d28d9;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Final screen */
+    .final-screen {
+      display: none;
+      text-align: center;
+      padding: 50px 20px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .final-screen.show { display: block; }
+
+    .final-emoji { font-size: 60px; margin-bottom: 16px; }
+    .final-screen h2 { font-size: 28px; font-weight: 900; color: #7c3aed; margin-bottom: 10px; }
+    .final-screen p { font-size: 16px; color: #6b7280; line-height: 1.7; }
+    .final-score { font-size: 40px; font-weight: 900; color: #7c3aed; margin: 16px 0; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-card">
+    <div class="badge">כיתה ה | הבעה בכתב | 6 פריטים</div>
+    <h1>פעילות אינטראקטיבית — כתיבת פסקת טיעון</h1>
+    <div class="sub">נושא: השלמת לימודים בחופשת הקיץ לאחר מלחמת "שאגת הארי"</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-row" id="progressRow">
+    <div class="progress-dot current" id="dot-0" onclick="goTo(0)">1</div>
+    <div class="progress-line" id="line-0"></div>
+    <div class="progress-dot" id="dot-1" onclick="goTo(1)">2</div>
+    <div class="progress-line" id="line-1"></div>
+    <div class="progress-dot" id="dot-2" onclick="goTo(2)">3</div>
+    <div class="progress-line" id="line-2"></div>
+    <div class="progress-dot" id="dot-3" onclick="goTo(3)">4</div>
+    <div class="progress-line" id="line-3"></div>
+    <div class="progress-dot" id="dot-4" onclick="goTo(4)">5</div>
+    <div class="progress-line" id="line-4"></div>
+    <div class="progress-dot" id="dot-5" onclick="goTo(5)">6</div>
+  </div>
+
+  <!-- Activity 1: MC — identify the claim -->
+  <div class="activity active" id="act-0">
+    <div class="act-header">
+      <div class="act-num">1</div>
+      <div>
+        <div class="act-type">בחירה מרובה</div>
+        <div class="act-title">מהו המשפט שמשמש כ"טענה" בפסקה?</div>
+      </div>
+    </div>
+    <div class="source-text">
+      "בזמן מלחמת שאגת הארי, בתי הספר היו סגורים שבועות ארוכים. לדעתי, יש חובה לנצל את חופשת הקיץ להשלמת הפערים הלימודיים. ראשית, ילד שלא ישלים את הפערים יתקשה בשנה הבאה."
+    </div>
+    <div class="mc-options" id="mc1">
+      <button class="mc-btn" onclick="checkMC(this,'wrong',0)">בזמן מלחמת שאגת הארי, בתי הספר היו סגורים שבועות ארוכים.</button>
+      <button class="mc-btn" onclick="checkMC(this,'correct',0)">לדעתי, יש חובה לנצל את חופשת הקיץ להשלמת הפערים הלימודיים.</button>
+      <button class="mc-btn" onclick="checkMC(this,'wrong',0)">ראשית, ילד שלא ישלים את הפערים יתקשה בשנה הבאה.</button>
+    </div>
+    <div class="feedback" id="fb-0"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" disabled>→ הקודם</button>
+      <span class="score-badge" id="score-badge">0 / 6</span>
+      <button class="nav-btn btn-primary" id="next-0" onclick="nextAct(1)" disabled>הבא ←</button>
+    </div>
+  </div>
+
+  <!-- Activity 2: Sort the paragraph parts -->
+  <div class="activity" id="act-1">
+    <div class="act-header">
+      <div class="act-num">2</div>
+      <div>
+        <div class="act-type">סידור לפי סדר</div>
+        <div class="act-title">סדרו את חלקי פסקת הטיעון לפי הסדר הנכון</div>
+      </div>
+    </div>
+    <p style="font-size:14px; color:#6b7280; margin-bottom:8px;">גררו את הפריטים למיקום הנכון</p>
+    <div class="sort-container" id="sortList">
+      <div class="sort-item" draggable="true" data-order="2"><span class="sort-handle">⠿</span><span class="item-num">?</span><span>ראשית, פערים לא ממולאים מתגברים עם השנים ומקשים על הלמידה.</span></div>
+      <div class="sort-item" draggable="true" data-order="0"><span class="sort-handle">⠿</span><span class="item-num">?</span><span>לדעתי, יש להשלים לימודים בחופשת הקיץ.</span></div>
+      <div class="sort-item" draggable="true" data-order="4"><span class="sort-handle">⠿</span><span class="item-num">?</span><span>לסיכום, ההשקעה בלמידה בקיץ תשתלם לאורך שנים.</span></div>
+      <div class="sort-item" draggable="true" data-order="3"><span class="sort-handle">⠿</span><span class="item-num">?</span><span>שנית, ילד שישלים את הנדרש ייכנס לשנה החדשה עם ביטחון.</span></div>
+    </div>
+    <div class="feedback" id="fb-1"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" onclick="nextAct(0)">→ הקודם</button>
+      <span class="score-badge">פריט 2 / 6</span>
+      <button class="nav-btn btn-primary" onclick="checkSort()">בדקו ←</button>
+    </div>
+  </div>
+
+  <!-- Activity 3: Fill in the blanks -->
+  <div class="activity" id="act-2">
+    <div class="act-header">
+      <div class="act-num">3</div>
+      <div>
+        <div class="act-type">השלמת חסר</div>
+        <div class="act-title">השלימו את מילות הקישור החסרות</div>
+      </div>
+    </div>
+    <div class="fill-para" id="fillPara">
+      <input class="fill-input" id="fill1" placeholder="___"> , ילדים שהחמיצו לימודים בזמן המלחמה זקוקים לתמיכה.
+      <input class="fill-input" id="fill2" placeholder="___"> , פערים בלמידה פוגעים בביטחון העצמי.
+      <input class="fill-input" id="fill3" placeholder="___"> , ניתן לשלב לימודי קיץ עם פעילויות מהנות.
+      <input class="fill-input" id="fill4" placeholder="___"> , השלמת הלמידה בקיץ היא הבחירה הנכונה.
+    </div>
+    <div class="feedback" id="fb-2"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" onclick="nextAct(1)">→ הקודם</button>
+      <span class="score-badge">פריט 3 / 6</span>
+      <button class="nav-btn btn-primary" onclick="checkFill()">בדקו ←</button>
+    </div>
+  </div>
+
+  <!-- Activity 4: Matching -->
+  <div class="activity" id="act-3">
+    <div class="act-header">
+      <div class="act-num">4</div>
+      <div>
+        <div class="act-type">התאמה</div>
+        <div class="act-title">התאימו כל חלק בפסקת הטיעון להגדרה שלו</div>
+      </div>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="left-col">
+        <div class="match-item left" data-id="a" onclick="selectMatch(this,'left')">טענה</div>
+        <div class="match-item left" data-id="b" onclick="selectMatch(this,'left')">נימוק</div>
+        <div class="match-item left" data-id="c" onclick="selectMatch(this,'left')">ראיה / דוגמה</div>
+        <div class="match-item left" data-id="d" onclick="selectMatch(this,'left')">מסקנה</div>
+      </div>
+      <div class="match-col" id="right-col">
+        <div class="match-item right" data-id="c" onclick="selectMatch(this,'right')">עובדה מהחיים שמחזקת את הנימוק</div>
+        <div class="match-item right" data-id="a" onclick="selectMatch(this,'right')">האמירה המרכזית — מה אני חושב</div>
+        <div class="match-item right" data-id="d" onclick="selectMatch(this,'right')">משפט שסוגר ומחזק את כל הפסקה</div>
+        <div class="match-item right" data-id="b" onclick="selectMatch(this,'right')">סיבה שמסבירה ומוכיחה את הטענה</div>
+      </div>
+    </div>
+    <div class="feedback" id="fb-3"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" onclick="nextAct(2)">→ הקודם</button>
+      <span class="score-badge">פריט 4 / 6</span>
+      <button class="nav-btn btn-primary" onclick="checkMatch()">בדקו ←</button>
+    </div>
+  </div>
+
+  <!-- Activity 5: True/False -->
+  <div class="activity" id="act-4">
+    <div class="act-header">
+      <div class="act-num">5</div>
+      <div>
+        <div class="act-type">נכון / לא נכון</div>
+        <div class="act-title">קראו כל משפט והחליטו: נכון או לא נכון?</div>
+      </div>
+    </div>
+    <div id="tf-container" style="display:flex; flex-direction:column; gap:10px; margin-top:14px;"></div>
+    <div class="feedback" id="fb-4"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" onclick="nextAct(3)">→ הקודם</button>
+      <span class="score-badge">פריט 5 / 6</span>
+      <button class="nav-btn btn-primary" onclick="checkTF()">בדקו ←</button>
+    </div>
+  </div>
+
+  <!-- Activity 6: Build a paragraph -->
+  <div class="activity" id="act-5">
+    <div class="act-header">
+      <div class="act-num">6</div>
+      <div>
+        <div class="act-type">כתיבה יצירתית</div>
+        <div class="act-title">כתבו פסקת טיעון משלכם!</div>
+      </div>
+    </div>
+    <p style="font-size:14px; color:#6b7280; margin-bottom:14px;">
+      השתמשו במבנה: <strong>טענה ← נימוק 1 ← נימוק 2 ← מסקנה</strong><br>
+      נושא: "האם ראוי לבטל חופשת קיץ כדי להשלים לימודים?"
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <div>
+        <label style="font-size:13px; font-weight:700; color:#7c3aed; display:block; margin-bottom:4px;">טענה:</label>
+        <textarea id="p6-claim" rows="2" style="width:100%; border:2px solid #e5e7eb; border-radius:10px; font-family:inherit; font-size:15px; padding:10px; resize:vertical; outline:none;" placeholder="לדעתי..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; color:#2563eb; display:block; margin-bottom:4px;">נימוק 1:</label>
+        <textarea id="p6-r1" rows="2" style="width:100%; border:2px solid #e5e7eb; border-radius:10px; font-family:inherit; font-size:15px; padding:10px; resize:vertical; outline:none;" placeholder="ראשית..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; color:#0f766e; display:block; margin-bottom:4px;">נימוק 2:</label>
+        <textarea id="p6-r2" rows="2" style="width:100%; border:2px solid #e5e7eb; border-radius:10px; font-family:inherit; font-size:15px; padding:10px; resize:vertical; outline:none;" placeholder="שנית..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:13px; font-weight:700; color:#dc2626; display:block; margin-bottom:4px;">מסקנה:</label>
+        <textarea id="p6-conc" rows="2" style="width:100%; border:2px solid #e5e7eb; border-radius:10px; font-family:inherit; font-size:15px; padding:10px; resize:vertical; outline:none;" placeholder="לסיכום..."></textarea>
+      </div>
+    </div>
+    <div class="feedback" id="fb-5"></div>
+    <div class="nav-row">
+      <button class="nav-btn btn-secondary" onclick="nextAct(4)">→ הקודם</button>
+      <span class="score-badge">פריט 6 / 6</span>
+      <button class="nav-btn btn-primary" onclick="checkWriting()">סיימתי! ←</button>
+    </div>
+  </div>
+
+  <!-- Final screen -->
+  <div class="final-screen" id="finalScreen">
+    <div class="final-emoji">🎉</div>
+    <h2>כל הכבוד! סיימתם את הפעילות!</h2>
+    <div class="final-score" id="finalScore"></div>
+    <p>עבדתם על כל המיומנויות של כתיבת פסקת טיעון.<br>אתם מוכנים לכתוב פסקת טיעון עצמאית!</p>
+    <button class="nav-btn btn-primary" style="margin-top:24px;" onclick="restart()">התחלה מחדש</button>
+  </div>
+
+</div>
+
+<script>
+  let score = 0;
+  let completed = [false, false, false, false, false, false];
+  let currentAct = 0;
+
+  function updateScore() {
+    let s = completed.filter(Boolean).length;
+    document.getElementById('score-badge').textContent = s + ' / 6';
+  }
+
+  function markDone(idx) {
+    if (!completed[idx]) {
+      completed[idx] = true;
+      score++;
+      updateScore();
+    }
+    document.getElementById('dot-' + idx).classList.remove('current');
+    document.getElementById('dot-' + idx).classList.add('done');
+    if (idx < 5) document.getElementById('line-' + idx).classList.add('done');
+  }
+
+  function goTo(idx) {
+    document.getElementById('act-' + currentAct).classList.remove('active');
+    document.getElementById('dot-' + currentAct).classList.remove('current');
+    if (!completed[currentAct]) document.getElementById('dot-' + currentAct).classList.remove('done');
+    currentAct = idx;
+    document.getElementById('act-' + currentAct).classList.add('active');
+    document.getElementById('dot-' + currentAct).classList.add('current');
+    document.getElementById('dot-' + currentAct).classList.remove('done');
+  }
+
+  function nextAct(idx) {
+    goTo(idx);
+  }
+
+  // Activity 1: MC
+  function checkMC(btn, result, idx) {
+    const btns = btn.parentElement.querySelectorAll('.mc-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fb-' + idx);
+    fb.classList.add('show');
+    if (result === 'correct') {
+      btn.classList.add('correct');
+      fb.className = 'feedback show correct-fb';
+      fb.textContent = '✓ נכון מאוד! "לדעתי..." היא הטענה — היא מביעה עמדה ברורה.';
+      document.getElementById('next-0').disabled = false;
+      markDone(0);
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show wrong-fb';
+      fb.textContent = '✗ לא בדיוק. הטענה היא המשפט שמביע את העמדה. חפשו משפט שמתחיל ב"לדעתי".';
+    }
+  }
+
+  // Activity 2: Sort
+  let dragSrc = null;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initSort();
+    initTF();
+  });
+
+  function initSort() {
+    const items = document.querySelectorAll('.sort-item');
+    items.forEach(item => {
+      item.addEventListener('dragstart', function(e) {
+        dragSrc = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      item.addEventListener('dragend', function() {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.sort-item').forEach(i => i.classList.remove('drag-over'));
+      });
+      item.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        if (dragSrc !== this) this.classList.add('drag-over');
+      });
+      item.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+      item.addEventListener('drop', function(e) {
+        e.preventDefault();
+        if (dragSrc !== this) {
+          const list = this.parentElement;
+          const allItems = [...list.querySelectorAll('.sort-item')];
+          const srcIdx = allItems.indexOf(dragSrc);
+          const tgtIdx = allItems.indexOf(this);
+          if (srcIdx < tgtIdx) list.insertBefore(dragSrc, this.nextSibling);
+          else list.insertBefore(dragSrc, this);
+        }
+        this.classList.remove('drag-over');
+      });
+    });
+  }
+
+  function checkSort() {
+    const items = [...document.querySelectorAll('#sortList .sort-item')];
+    const correctOrder = [0, 2, 3, 4]; // orders of items
+    const currentOrder = items.map(i => parseInt(i.dataset.order));
+    // Check if sorted ascending
+    let correct = true;
+    for (let i = 0; i < currentOrder.length - 1; i++) {
+      if (currentOrder[i] >= currentOrder[i + 1]) { correct = false; break; }
+    }
+    const fb = document.getElementById('fb-1');
+    fb.classList.add('show');
+    if (correct) {
+      fb.className = 'feedback show correct-fb';
+      fb.innerHTML = '✓ מצוין! הסדר הנכון: <strong>טענה ← נימוק 1 ← נימוק 2 ← מסקנה</strong>';
+      markDone(1);
+    } else {
+      fb.className = 'feedback show wrong-fb';
+      fb.textContent = '✗ לא בדיוק. זכרו: קודם הטענה, אחר כך הנימוקים, ולבסוף המסקנה.';
+    }
+    // Update num badges
+    items.forEach((item, i) => {
+      item.querySelector('.item-num').textContent = i + 1;
+    });
+  }
+
+  // Activity 3: Fill blanks
+  function checkFill() {
+    const answers = {
+      fill1: ['ראשית', 'לדעתי', 'אמנם'],
+      fill2: ['שנית', 'בנוסף'],
+      fill3: ['שלישית', 'בנוסף', 'יתרה מכך'],
+      fill4: ['לסיכום', 'לכן', 'לאחר כל האמור']
+    };
+    let allOk = true;
+    ['fill1','fill2','fill3','fill4'].forEach(id => {
+      const val = document.getElementById(id).value.trim();
+      const ok = answers[id].some(a => val === a || val.startsWith(a));
+      if (!ok) allOk = false;
+    });
+    const fb = document.getElementById('fb-2');
+    fb.classList.add('show');
+    if (allOk) {
+      fb.className = 'feedback show correct-fb';
+      fb.textContent = '✓ כל הכבוד! השתמשתם במילות קישור מתאימות.';
+      markDone(2);
+    } else {
+      fb.className = 'feedback show info-fb';
+      fb.textContent = 'נסו שוב. מילות קישור מתאימות: ראשית, שנית, בנוסף, לסיכום, לכן...';
+    }
+  }
+
+  // Activity 4: Matching
+  let selectedLeft = null;
+  let selectedRight = null;
+  let matchedPairs = 0;
+
+  function selectMatch(el, side) {
+    if (el.classList.contains('matched')) return;
+    if (side === 'left') {
+      document.querySelectorAll('#left-col .match-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedLeft = el;
+    } else {
+      document.querySelectorAll('#right-col .match-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedRight = el;
+    }
+    if (selectedLeft && selectedRight) {
+      if (selectedLeft.dataset.id === selectedRight.dataset.id) {
+        selectedLeft.classList.remove('selected');
+        selectedRight.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        selectedRight.classList.add('matched');
+        matchedPairs++;
+        selectedLeft = null;
+        selectedRight = null;
+        if (matchedPairs === 4) {
+          const fb = document.getElementById('fb-3');
+          fb.className = 'feedback show correct-fb';
+          fb.textContent = '✓ מצוין! התאמתם את כל חלקי הפסקה נכון!';
+          markDone(3);
+        }
+      } else {
+        setTimeout(() => {
+          if (selectedLeft) selectedLeft.classList.remove('selected');
+          if (selectedRight) selectedRight.classList.remove('selected');
+          selectedLeft = null;
+          selectedRight = null;
+        }, 600);
+      }
+    }
+  }
+
+  function checkMatch() {
+    if (matchedPairs < 4) {
+      const fb = document.getElementById('fb-3');
+      fb.className = 'feedback show info-fb';
+      fb.textContent = 'המשיכו — לחצו על פריט מימין ואז על ההתאמה שלו משמאל.';
+      fb.classList.add('show');
+    }
+  }
+
+  // Activity 5: TF
+  const tfData = [
+    { text: 'בפסקת טיעון צריכה להיות לפחות טענה אחת.', answer: true },
+    { text: 'מסקנה היא תמיד המשפט הראשון בפסקה.', answer: false },
+    { text: 'מילת הקישור "ראשית" מאותתת על נימוק ראשון.', answer: true },
+    { text: 'אפשר לכתוב פסקת טיעון בלי שום נימוק.', answer: false },
+  ];
+
+  let tfAnswers = {};
+
+  function initTF() {
+    const cont = document.getElementById('tf-container');
+    cont.innerHTML = '';
+    tfData.forEach((item, i) => {
+      cont.innerHTML += `
+        <div style="padding:12px 16px; border:2px solid #e5e7eb; border-radius:12px; background:#f9fafb;">
+          <div style="font-size:15px; margin-bottom:8px;">${item.text}</div>
+          <div style="display:flex; gap:10px;">
+            <button onclick="setTF(${i}, true, this)" style="padding:6px 18px; border:2px solid #e5e7eb; border-radius:8px; cursor:pointer; font-family:inherit; font-size:14px; font-weight:700; background:white;" data-idx="${i}" data-val="true">נכון</button>
+            <button onclick="setTF(${i}, false, this)" style="padding:6px 18px; border:2px solid #e5e7eb; border-radius:8px; cursor:pointer; font-family:inherit; font-size:14px; font-weight:700; background:white;" data-idx="${i}" data-val="false">לא נכון</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  function setTF(idx, val, btn) {
+    tfAnswers[idx] = val;
+    const btns = btn.parentElement.querySelectorAll('button');
+    btns.forEach(b => { b.style.background = 'white'; b.style.borderColor = '#e5e7eb'; b.style.color = '#1f2937'; });
+    btn.style.background = '#ede9fe';
+    btn.style.borderColor = '#7c3aed';
+    btn.style.color = '#7c3aed';
+  }
+
+  function checkTF() {
+    if (Object.keys(tfAnswers).length < tfData.length) {
+      const fb = document.getElementById('fb-4');
+      fb.className = 'feedback show info-fb';
+      fb.textContent = 'ענו על כל המשפטים לפני הבדיקה.';
+      return;
+    }
+    let correct = tfData.filter((item, i) => tfAnswers[i] === item.answer).length;
+    const fb = document.getElementById('fb-4');
+    fb.classList.add('show');
+    if (correct === tfData.length) {
+      fb.className = 'feedback show correct-fb';
+      fb.textContent = '✓ מושלם! כל התשובות נכונות!';
+      markDone(4);
+    } else {
+      fb.className = 'feedback show wrong-fb';
+      fb.textContent = `השגתם ${correct} מתוך ${tfData.length}. נסו שוב — חשבו על מבנה פסקת הטיעון.`;
+    }
+  }
+
+  // Activity 6: Writing
+  function checkWriting() {
+    const claim = document.getElementById('p6-claim').value.trim();
+    const r1 = document.getElementById('p6-r1').value.trim();
+    const r2 = document.getElementById('p6-r2').value.trim();
+    const conc = document.getElementById('p6-conc').value.trim();
+    const fb = document.getElementById('fb-5');
+    fb.classList.add('show');
+    if (claim && r1 && r2 && conc) {
+      fb.className = 'feedback show correct-fb';
+      fb.textContent = '✓ מצוין! כתבתם פסקת טיעון עם כל החלקים הנדרשים!';
+      markDone(5);
+      setTimeout(() => showFinal(), 1200);
+    } else {
+      fb.className = 'feedback show info-fb';
+      fb.textContent = 'מלאו את כל ארבעת החלקים: טענה, שני נימוקים ומסקנה.';
+    }
+  }
+
+  function showFinal() {
+    document.querySelectorAll('.activity').forEach(a => a.classList.remove('active'));
+    document.getElementById('progressRow').style.display = 'none';
+    const s = completed.filter(Boolean).length;
+    document.getElementById('finalScore').textContent = s + ' / 6 פריטים הושלמו!';
+    document.getElementById('finalScreen').classList.add('show');
+  }
+
+  function restart() {
+    score = 0;
+    completed = [false, false, false, false, false, false];
+    matchedPairs = 0;
+    selectedLeft = null;
+    selectedRight = null;
+    tfAnswers = {};
+    currentAct = 0;
+    document.getElementById('finalScreen').classList.remove('show');
+    document.getElementById('progressRow').style.display = 'flex';
+    for (let i = 0; i < 6; i++) {
+      document.getElementById('dot-' + i).classList.remove('done', 'current');
+      if (i < 5) document.getElementById('line-' + i).classList.remove('done');
+      const fb = document.getElementById('fb-' + i);
+      if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+    }
+    document.getElementById('dot-0').classList.add('current');
+    document.getElementById('act-0').classList.add('active');
+    document.getElementById('next-0').disabled = true;
+    document.querySelectorAll('.mc-btn').forEach(b => { b.disabled = false; b.className = 'mc-btn'; });
+    initTF();
+    initSort();
+    updateScore();
+  }
+
+  initSort();
+  initTF();
+</script>
+</body>
+</html>

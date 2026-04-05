@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מצגת להקניה — כתיבת פסקת טיעון</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      direction: rtl;
+      background: #0f172a;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .slideshow {
+      width: 100%;
+      max-width: 860px;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      background: white;
+      border-radius: 24px;
+      min-height: 480px;
+      padding: 50px 56px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+
+    /* Slide decorations */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 200px; height: 200px;
+      border-radius: 0 24px 0 100%;
+      opacity: 0.08;
+    }
+
+    .slide-1::before { background: #0b7492; }
+    .slide-2::before { background: #2563eb; }
+    .slide-3::before { background: #7c3aed; }
+    .slide-4::before { background: #0f766e; }
+    .slide-5::before { background: #dc2626; }
+    .slide-6::before { background: #d97706; }
+    .slide-7::before { background: #0b7492; }
+
+    .slide-number {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      font-size: 13px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    /* Slide 1 — Title */
+    .slide-1 {
+      background: linear-gradient(135deg, #0b7492 0%, #0e9fc0 100%);
+      color: white;
+      text-align: center;
+      align-items: center;
+    }
+    .slide-1::before { background: white; }
+
+    .slide-1 .topic-badge {
+      background: rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 6px 20px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .slide-1 h1 {
+      font-size: 38px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .slide-1 .sub {
+      font-size: 17px;
+      opacity: 0.88;
+    }
+
+    /* Generic headings */
+    .slide-tag {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide h2 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 24px;
+      line-height: 1.3;
+    }
+
+    .slide p {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #374151;
+    }
+
+    /* Definition box */
+    .definition-box {
+      background: #e8f6fb;
+      border: 2px solid #0b7492;
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin: 18px 0;
+      font-size: 17px;
+      line-height: 1.8;
+      color: #0b5a70;
+    }
+
+    /* Structure items */
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .part-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+
+    .part-num {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: white;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .part-item h3 { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+    .part-item p { font-size: 14px; color: #6b7280; }
+
+    /* Example paragraph */
+    .example-para {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px 26px;
+      font-size: 16px;
+      line-height: 1.9;
+      color: #1f2937;
+    }
+
+    .example-para .highlight-claim { background: #dbeafe; border-radius: 4px; padding: 1px 4px; }
+    .example-para .highlight-reason { background: #d1fae5; border-radius: 4px; padding: 1px 4px; }
+    .example-para .highlight-conclusion { background: #fce7f3; border-radius: 4px; padding: 1px 4px; }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    /* Tips */
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tip-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border-right: 4px solid;
+    }
+
+    .tip-item .tip-icon { font-size: 22px; flex-shrink: 0; }
+    .tip-item h3 { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+    .tip-item p { font-size: 14px; color: #374151; line-height: 1.6; }
+
+    /* Connector words */
+    .connectors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .connector-chip {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .connector-chip .chip-word {
+      font-weight: 700;
+      color: #0b7492;
+      font-size: 15px;
+    }
+
+    .connector-chip .chip-role {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* Summary slide */
+    .slide-7 {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: white;
+      text-align: center;
+      align-items: center;
+    }
+    .slide-7 h2 { color: white; font-size: 32px; }
+    .slide-7 p { color: rgba(255,255,255,0.88); font-size: 17px; }
+
+    .summary-steps {
+      display: flex;
+      gap: 16px;
+      margin: 24px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .summary-step {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 130px;
+    }
+
+    .summary-step .step-num {
+      font-size: 28px;
+      font-weight: 900;
+      display: block;
+    }
+
+    .summary-step .step-name {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .nav button {
+      background: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0b7492;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .nav button:hover { background: #0b7492; color: white; transform: translateY(-1px); }
+    .nav button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .nav .slide-counter {
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .progress-bar {
+      width: 100%;
+      max-width: 860px;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #0e9fc0;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+
+<div class="slideshow">
+
+  <!-- Slide 1: Title -->
+  <div class="slide slide-1 active">
+    <div class="topic-badge">כיתה ה | הבעה בכתב | סוגות כתיבה</div>
+    <h1>כתיבת פסקת טיעון</h1>
+    <div class="sub">כיצד כותבים פסקה שמשכנעת? נלמד יחד!</div>
+    <div style="margin-top:30px; font-size:14px; opacity:0.75;">
+      נושא השיעור: השלמת לימודים בחופשת הקיץ לאחר מלחמת "שאגת הארי"
+    </div>
+  </div>
+
+  <!-- Slide 2: What is an argument paragraph -->
+  <div class="slide slide-2">
+    <div class="slide-number">2 / 7</div>
+    <div class="slide-tag" style="color:#2563eb;">📌 הגדרה</div>
+    <h2>מה זו פסקת טיעון?</h2>
+    <div class="definition-box">
+      פסקת טיעון היא פסקה שבה הכותב מביע עמדה ברורה בנושא מסוים, ומנמק אותה בעזרת סיבות, ראיות ודוגמאות — במטרה לשכנע את הקורא.
+    </div>
+    <p>בפסקת טיעון הכותב לא רק מספר — הוא <strong>מנסה לשכנע</strong>.<br>
+    לכן חשוב שהטיעון יהיה מאורגן, ברור ומבוסס.</p>
+  </div>
+
+  <!-- Slide 3: Structure -->
+  <div class="slide slide-3">
+    <div class="slide-number">3 / 7</div>
+    <div class="slide-tag" style="color:#7c3aed;">🏗️ מבנה</div>
+    <h2>מה חייב להיות בפסקת טיעון?</h2>
+    <div class="parts-list">
+      <div class="part-item">
+        <div class="part-num" style="background:#0b7492;">1</div>
+        <div>
+          <h3>טענה (עמדה)</h3>
+          <p>האמירה המרכזית — מה אני חושב/ת? מה אני טוען/ת?</p>
+        </div>
+      </div>
+      <div class="part-item">
+        <div class="part-num" style="background:#2563eb;">2</div>
+        <div>
+          <h3>נימוקים (סיבות)</h3>
+          <p>לפחות 2–3 סיבות שמסבירות ומוכיחות את הטענה</p>
+        </div>
+      </div>
+      <div class="part-item">
+        <div class="part-num" style="background:#7c3aed;">3</div>
+        <div>
+          <h3>דוגמה / ראיה</h3>
+          <p>עובדה, דוגמה מהחיים, או השוואה שמחזקת את הנימוק</p>
+        </div>
+      </div>
+      <div class="part-item">
+        <div class="part-num" style="background:#0f766e;">4</div>
+        <div>
+          <h3>מסקנה</h3>
+          <p>משפט סיכום שחוזר לטענה וסוגר את הפסקה בצורה ברורה</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Example -->
+  <div class="slide slide-4">
+    <div class="slide-number">4 / 7</div>
+    <div class="slide-tag" style="color:#0f766e;">✍️ דוגמה מהנושא שלנו</div>
+    <h2>בואו נראה דוגמה!</h2>
+    <div class="example-para">
+      <span class="highlight-claim">לדעתי, יש לנצל את חופשת הקיץ לצורך השלמת הפערים שנוצרו בלימודים בזמן מלחמת "שאגת הארי".</span>
+      <span class="highlight-reason"> ראשית, תלמיד שהחמיץ שבועות של חומר לא יוכל להתבסס עליו בשנה הבאה. שנית, ביטחון עצמי נבנה מהצלחות — וילד שישלים את הפערים ייכנס לשנה החדשה בראש מורם.</span>
+      <span class="highlight-conclusion"> לסיכום, ההשקעה בלימודי קיץ היא מתנה לעתיד — לכן חשוב לפעול עכשיו.</span>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#dbeafe;"></div>טענה</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d1fae5;"></div>נימוקים</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fce7f3;"></div>מסקנה</div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Connector words -->
+  <div class="slide slide-5">
+    <div class="slide-number">5 / 7</div>
+    <div class="slide-tag" style="color:#dc2626;">🔗 מילות קישור</div>
+    <h2>מילות קישור שיעזרו לך</h2>
+    <p style="margin-bottom:16px;">מילות קישור הן "הדבק" של הפסקה. הן מקשרות בין הטענה, הנימוקים והמסקנה.</p>
+    <div class="connectors-grid">
+      <div class="connector-chip"><div class="chip-word">לדעתי</div><div class="chip-role">פתיחת טענה</div></div>
+      <div class="connector-chip"><div class="chip-word">ראשית</div><div class="chip-role">נימוק ראשון</div></div>
+      <div class="connector-chip"><div class="chip-word">שנית</div><div class="chip-role">נימוק שני</div></div>
+      <div class="connector-chip"><div class="chip-word">בנוסף</div><div class="chip-role">הוספת נימוק</div></div>
+      <div class="connector-chip"><div class="chip-word">לדוגמה</div><div class="chip-role">הבאת ראיה</div></div>
+      <div class="connector-chip"><div class="chip-word">לסיכום</div><div class="chip-role">מסקנה</div></div>
+      <div class="connector-chip"><div class="chip-word">לכן</div><div class="chip-role">הסקת מסקנה</div></div>
+      <div class="connector-chip"><div class="chip-word">אמנם...אך</div><div class="chip-role">הודאה ודחייה</div></div>
+      <div class="connector-chip"><div class="chip-word">אני סבור/ה כי</div><div class="chip-role">הבעת עמדה</div></div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Tips -->
+  <div class="slide slide-6">
+    <div class="slide-number">6 / 7</div>
+    <div class="slide-tag" style="color:#d97706;">💡 טיפים</div>
+    <h2>טיפים לכתיבה טובה</h2>
+    <div class="tips-list">
+      <div class="tip-item" style="background:#fff7ed; border-color:#d97706;">
+        <span class="tip-icon">🎯</span>
+        <div>
+          <h3>הביעו עמדה ברורה וחד-משמעית</h3>
+          <p>אל תשארו "באמצע" — בחרו צד והגנו עליו בביטחון.</p>
+        </div>
+      </div>
+      <div class="tip-item" style="background:#eff6ff; border-color:#2563eb;">
+        <span class="tip-icon">🏗️</span>
+        <div>
+          <h3>הקפידו על מבנה</h3>
+          <p>טענה → נימוקים → מסקנה. כל חלק ממלא תפקיד חשוב.</p>
+        </div>
+      </div>
+      <div class="tip-item" style="background:#f0fdf4; border-color:#0f766e;">
+        <span class="tip-icon">🔗</span>
+        <div>
+          <h3>השתמשו במילות קישור</h3>
+          <p>"ראשית", "שנית", "לסיכום" — הן מנחות את הקורא בפסקה.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Summary -->
+  <div class="slide slide-7">
+    <div class="slide-number" style="color:rgba(255,255,255,0.5);">7 / 7</div>
+    <h2>עכשיו — תורכם לנסות!</h2>
+    <div class="summary-steps">
+      <div class="summary-step"><span class="step-num">1</span><span class="step-name">טענה</span></div>
+      <div class="summary-step"><span class="step-num">2</span><span class="step-name">נימוקים</span></div>
+      <div class="summary-step"><span class="step-num">3</span><span class="step-name">ראיות</span></div>
+      <div class="summary-step"><span class="step-num">4</span><span class="step-name">מסקנה</span></div>
+    </div>
+    <p>זכרו: פסקת טיעון טובה — ברורה, מאורגנת ומשכנעת!</p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prevBtn" onclick="changeSlide(-1)" disabled>→ הקודם</button>
+  <span class="slide-counter" id="counter">1 / 7</span>
+  <button id="nextBtn" onclick="changeSlide(1)">הבא ←</button>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width: 14.28%"></div>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+
+  function changeSlide(dir) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total - 1;
+    document.getElementById('progressFill').style.width = ((current + 1) / total * 100) + '%';
+  }
+</script>
+
+</body>
+</html>

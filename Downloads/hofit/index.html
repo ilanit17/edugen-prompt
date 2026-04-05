@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערך שיעור למורה — כתיבת פסקת טיעון</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      direction: rtl;
+      background: #f0f7fa;
+      color: #1f2937;
+      padding: 40px 20px;
+    }
+
+    .page { max-width: 860px; margin: 0 auto; }
+
+    /* Header */
+    .header-card {
+      background: linear-gradient(135deg, #0b7492 0%, #0e9fc0 100%);
+      border-radius: 20px;
+      padding: 32px 40px;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(11,116,146,0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-card::after {
+      content: '📋';
+      position: absolute;
+      left: 32px; top: 28px;
+      font-size: 56px;
+      opacity: 0.15;
+    }
+
+    .header-card .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 4px 16px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .header-card h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+    .header-card .sub { font-size: 15px; opacity: 0.88; }
+
+    /* Info grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .info-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      border: 1px solid #e2eff4;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .info-card .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .info-card .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0b7492;
+    }
+
+    /* Section card */
+    .section {
+      background: white;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #f3f4f6;
+    }
+
+    .section-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    /* Objectives */
+    .obj-col h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #6b7280;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .obj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .obj-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #374151;
+    }
+
+    .obj-bullet {
+      min-width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #0b7492;
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Stage cards */
+    .stage {
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      border-right: 5px solid;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-num {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      color: white;
+      font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stage h3 { font-size: 17px; font-weight: 800; }
+
+    .time-badge {
+      background: rgba(0,0,0,0.07);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stage-body { font-size: 14px; line-height: 1.8; color: #374151; }
+
+    .stage-body ul { padding-right: 18px; margin: 8px 0; }
+    .stage-body li { margin-bottom: 5px; }
+    .stage-body strong { color: #111827; }
+
+    .stage-1 { background: #f0f9ff; border-color: #0b7492; }
+    .stage-2 { background: #eff6ff; border-color: #2563eb; }
+    .stage-3 { background: #f5f3ff; border-color: #7c3aed; }
+    .stage-4 { background: #f0fdf4; border-color: #16a34a; }
+    .stage-5 { background: #fff7ed; border-color: #d97706; }
+
+    .stage-1 .stage-num { background: #0b7492; }
+    .stage-2 .stage-num { background: #2563eb; }
+    .stage-3 .stage-num { background: #7c3aed; }
+    .stage-4 .stage-num { background: #16a34a; }
+    .stage-5 .stage-num { background: #d97706; }
+
+    /* Materials */
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .material-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .material-icon { font-size: 20px; }
+
+    /* Questions box */
+    .questions-box {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .question-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #374151;
+    }
+
+    .question-item:last-child { margin-bottom: 0; }
+
+    .q-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Differentiation */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .diff-card {
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .diff-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .diff-card ul { padding-right: 16px; font-size: 13px; line-height: 1.7; color: #374151; }
+
+    /* Total time */
+    .total-time {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .time-item {
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 20px;
+      min-width: 100px;
+    }
+
+    .time-item .t-num { font-size: 24px; font-weight: 900; color: #0b7492; }
+    .time-item .t-label { font-size: 12px; color: #9ca3af; }
+
+    /* Note box */
+    .note-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #92400e;
+      margin-top: 14px;
+      line-height: 1.7;
+    }
+
+    .note-box strong { color: #78350f; }
+
+    /* Two column layout */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    @media (max-width: 600px) {
+      .info-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header-card">
+    <div class="badge">מסמך למורה בלבד</div>
+    <h1>מערך שיעור — כתיבת פסקת טיעון</h1>
+    <div class="sub">נושא: השלמת לימודים בחופשת הקיץ לאחר ביטול לימודים בזמן מלחמת "שאגת הארי"</div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="label">קהל יעד</div>
+      <div class="value">כיתה ה</div>
+    </div>
+    <div class="info-card">
+      <div class="label">תחום</div>
+      <div class="value">הבעה בכתב — סוגות כתיבה</div>
+    </div>
+    <div class="info-card">
+      <div class="label">מיומנות</div>
+      <div class="value">כתיבת פסקת טיעון</div>
+    </div>
+    <div class="info-card">
+      <div class="label">שלב הוראה</div>
+      <div class="value">הקניה מפורשת</div>
+    </div>
+    <div class="info-card">
+      <div class="label">רמת ביצוע</div>
+      <div class="value">בינונית — הסבר / נימוק</div>
+    </div>
+    <div class="info-card">
+      <div class="label">משך משוער</div>
+      <div class="value">90 דקות (2 שעות)</div>
+    </div>
+  </div>
+
+  <!-- Objectives -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#e8f6fb;">🎯</div>
+      <h2>מטרות השיעור</h2>
+    </div>
+    <div class="two-col">
+      <div class="obj-col">
+        <h3>🔷 מטרות מיומנות</h3>
+        <div class="obj-list">
+          <div class="obj-item"><div class="obj-bullet">1</div><span>התלמידים יזהו את מרכיבי פסקת הטיעון: טענה, נימוקים, ראיות ומסקנה.</span></div>
+          <div class="obj-item"><div class="obj-bullet">2</div><span>התלמידים יסדרו ויבנו פסקת טיעון לפי המבנה הנדרש.</span></div>
+          <div class="obj-item"><div class="obj-bullet">3</div><span>התלמידים ישתמשו במילות קישור מתאימות לחיבור חלקי הפסקה.</span></div>
+          <div class="obj-item"><div class="obj-bullet">4</div><span>התלמידים יכתבו פסקת טיעון עצמאית ומאורגנת ברמת הסבר ונימוק.</span></div>
+        </div>
+      </div>
+      <div class="obj-col">
+        <h3>📚 מטרות תוכן</h3>
+        <div class="obj-list">
+          <div class="obj-item"><div class="obj-bullet" style="background:#2563eb;">1</div><span>התלמידים יעמיקו בנושא השלמת הלימודים בעקבות מלחמת "שאגת הארי".</span></div>
+          <div class="obj-item"><div class="obj-bullet" style="background:#2563eb;">2</div><span>התלמידים ירחיבו את אוצר המילים הקשור לנושא ולמיומנות הכתיבה.</span></div>
+          <div class="obj-item"><div class="obj-bullet" style="background:#2563eb;">3</div><span>התלמידים יגבשו עמדה אישית מנומקת בנושא.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Materials -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f0fdf4;">📦</div>
+      <h2>חומרים ותוצרים לשיעור</h2>
+    </div>
+    <div class="materials-grid">
+      <div class="material-item"><span class="material-icon">📄</span>קובץ טקסט מלווה</div>
+      <div class="material-item"><span class="material-icon">📋</span>דף עבודה (10 שאלות)</div>
+      <div class="material-item"><span class="material-icon">🎮</span>פעילות אינטראקטיבית</div>
+      <div class="material-item"><span class="material-icon">📊</span>מצגת להקניה (7 שקפים)</div>
+      <div class="material-item"><span class="material-icon">🖊️</span>דפי כתיבה לתלמידים</div>
+      <div class="material-item"><span class="material-icon">💻</span>מחשב / לוח חכם</div>
+    </div>
+  </div>
+
+  <!-- Lesson flow -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#faf5ff;">⏱️</div>
+      <h2>מהלך השיעור</h2>
+    </div>
+
+    <div class="total-time" style="margin-bottom:20px;">
+      <div class="time-item"><div class="t-num">10'</div><div class="t-label">פתיחה</div></div>
+      <div class="time-item"><div class="t-num">25'</div><div class="t-label">הקניה</div></div>
+      <div class="time-item"><div class="t-num">20'</div><div class="t-label">תרגול מונחה</div></div>
+      <div class="time-item"><div class="t-num">25'</div><div class="t-label">תרגול עצמאי</div></div>
+      <div class="time-item"><div class="t-num">10'</div><div class="t-label">סיכום</div></div>
+    </div>
+
+    <!-- Stage 1 -->
+    <div class="stage stage-1">
+      <div class="stage-header">
+        <div class="stage-title">
+          <div class="stage-num">1</div>
+          <h3>פתיחה וחיבור לידע קודם</h3>
+        </div>
+        <div class="time-badge">10 דקות</div>
+      </div>
+      <div class="stage-body">
+        <strong>הוראות למורה:</strong>
+        <ul>
+          <li>פתחו בשאלה לכיתה: "מי מכם שמע על מלחמת 'שאגת הארי'? מה קרה ללימודים בזמן הזה?"</li>
+          <li>אפשרו כמה תלמידים לשתף. קשרו לנושא השיעור.</li>
+          <li>שאלו: "מה עושים עכשיו? האם צריך להשלים?" — קבלו תשובות ספונטניות.</li>
+          <li>הציגו את מטרת השיעור: "היום נלמד לכתוב פסקת טיעון שבה נביע עמדה ונסביר אותה."</li>
+        </ul>
+        <strong>שאלות מנחות:</strong>
+        <ul>
+          <li>מה ההבדל בין לספר סיפור לבין לטעון טענה?</li>
+          <li>מה פירוש "לשכנע מישהו"? מה נדרש בשביל זה?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Stage 2 -->
+    <div class="stage stage-2">
+      <div class="stage-header">
+        <div class="stage-title">
+          <div class="stage-num">2</div>
+          <h3>הקניה מפורשת — מבנה פסקת הטיעון</h3>
+        </div>
+        <div class="time-badge">25 דקות</div>
+      </div>
+      <div class="stage-body">
+        <strong>הוראות למורה:</strong>
+        <ul>
+          <li>הציגו את <strong>המצגת להקניה</strong> (שקפים 1–6). עברו שקף אחרי שקף.</li>
+          <li>הסבירו את ארבעת חלקי הפסקה: טענה, נימוקים, ראיה ומסקנה.</li>
+          <li>קראו יחד את הטקסט מ<strong>קובץ הטקסט המלווה</strong> וזהו יחד את החלקים.</li>
+          <li>כתבו על הלוח: "טענה ← נימוק 1 ← נימוק 2 ← ראיה ← מסקנה".</li>
+          <li>הדגישו את מילות הקישור (שקף 5) — בקשו מהתלמידים לזהות אותן בטקסט.</li>
+        </ul>
+        <strong>שאלות מנחות:</strong>
+        <ul>
+          <li>מה ההבדל בין טענה לנימוק? (שקף 3)</li>
+          <li>מה תפקיד המסקנה? למה חשוב לסגור את הפסקה?</li>
+          <li>מה תפקיד מילות הקישור? מה יקרה בלעדיהן?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Stage 3 -->
+    <div class="stage stage-3">
+      <div class="stage-header">
+        <div class="stage-title">
+          <div class="stage-num">3</div>
+          <h3>תרגול מונחה — דף עבודה ופעילות אינטראקטיבית</h3>
+        </div>
+        <div class="time-badge">20 דקות</div>
+      </div>
+      <div class="stage-body">
+        <strong>הוראות למורה:</strong>
+        <ul>
+          <li>חלקו את <strong>דף העבודה</strong>. עבדו יחד על שאלות 1–6 בכיתה.</li>
+          <li>שאלה 3 (ניתוח הפסקה) — בצעו בשיתוף: תלמיד אחד מסמן טענה, שני מסמן נימוק.</li>
+          <li>אם יש גישה למחשבים/טאבלטים: פתחו את <strong>הפעילות האינטראקטיבית</strong>. בצעו יחד פריטים 1–3.</li>
+          <li>עצרו לאחר כל שאלה לדיון קצר — מה היה קשה? מה היה קל?</li>
+        </ul>
+        <strong>שאלות מנחות:</strong>
+        <ul>
+          <li>איך הבדלתם בין הטענה לנימוק בשאלה 3?</li>
+          <li>מדוע בחרתם דווקא במילת קישור זו (שאלה 6)?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Stage 4 -->
+    <div class="stage stage-4">
+      <div class="stage-header">
+        <div class="stage-title">
+          <div class="stage-num">4</div>
+          <h3>תרגול עצמאי — כתיבת פסקה שלמה</h3>
+        </div>
+        <div class="time-badge">25 דקות</div>
+      </div>
+      <div class="stage-body">
+        <strong>הוראות למורה:</strong>
+        <ul>
+          <li>בקשו מהתלמידים לפתוח את דף העבודה בשאלה 10 (כתיבה חופשית) — או השתמשו בפריט 6 בפעילות האינטראקטיבית.</li>
+          <li>הנחייה לתלמידים: "כתבו פסקת טיעון שלמה — לפי מה שלמדנו. השתמשו במבנה."</li>
+          <li>רשמו על הלוח תזכורת: טענה | נימוק 1 | נימוק 2 | מסקנה.</li>
+          <li>היו זמינים לתמיכה — עברו בין השולחנות ועזרו לתלמידים שנתקעים.</li>
+          <li>תלמידים שמסיימים מוקדם: בקשו מהם להוסיף נימוק שלישי או לשפר את המסקנה.</li>
+        </ul>
+        <div class="note-box">
+          <strong>הערה פדגוגית:</strong> אין ציפייה לשלמות — המטרה היא שכל תלמיד יבנה פסקה עם לפחות 3 חלקים. עודדו ניסיון!
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5 -->
+    <div class="stage stage-5">
+      <div class="stage-header">
+        <div class="stage-title">
+          <div class="stage-num">5</div>
+          <h3>סיכום ורפלקציה</h3>
+        </div>
+        <div class="time-badge">10 דקות</div>
+      </div>
+      <div class="stage-body">
+        <strong>הוראות למורה:</strong>
+        <ul>
+          <li>הציגו את <strong>שקף 7</strong> (סיכום המצגת) וחזרו על 4 חלקי פסקת הטיעון.</li>
+          <li>בקשו מ-2–3 תלמידים לקרוא את הפסקה שלהם בקול.</li>
+          <li>לאחר כל קריאה — כיתה מזהה: מהי הטענה? מהם הנימוקים? מהי המסקנה?</li>
+          <li>סיימו ב"כרטיס יציאה": כל תלמיד כותב 1 מה שלמד ו-1 שאלה שנשארה לו.</li>
+        </ul>
+        <strong>שאלות רפלקציה:</strong>
+        <ul>
+          <li>מה היה הכי קשה בכתיבת פסקת הטיעון?</li>
+          <li>מה חשוב לזכור בפסקת הטיעון?</li>
+          <li>איפה עוד בחיים אנחנו משתמשים בטיעונים?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Differentiation -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fff7ed;">⚡</div>
+      <h2>התאמות ודיפרנציאציה</h2>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-card" style="background:#f0fdf4; border:1px solid #bbf7d0;">
+        <h4 style="color:#15803d;">תלמידים מתקדמים</h4>
+        <ul>
+          <li>הוסיפו טיעון נגדי ("אמנם... אך")</li>
+          <li>הרחיבו לשני נימוקים עם ראיות</li>
+          <li>עברו לתרגל עם נושא אחר</li>
+        </ul>
+      </div>
+      <div class="diff-card" style="background:#fff7ed; border:1px solid #fde68a;">
+        <h4 style="color:#92400e;">תלמידים הזקוקים לתמיכה</h4>
+        <ul>
+          <li>ספקו טבלת מבנה מוכנה למילוי</li>
+          <li>אפשרו עבודה בזוגות</li>
+          <li>הציעו משפטי פתיחה ("לדעתי...")</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guiding questions summary -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eff6ff;">❓</div>
+      <h2>שאלות מנחות לכל השיעור</h2>
+    </div>
+    <div class="questions-box">
+      <div class="question-item"><span class="q-icon">💬</span><span>מה הופך פסקה לפסקת טיעון ולא לסיפור?</span></div>
+      <div class="question-item"><span class="q-icon">💬</span><span>מדוע חשוב לנמק את הטענה שלנו?</span></div>
+      <div class="question-item"><span class="q-icon">💬</span><span>מה ההבדל בין "אני חושב" לבין "לדעתי, כי..."?</span></div>
+      <div class="question-item"><span class="q-icon">💬</span><span>מה יקרה אם נכתוב נימוק ללא טענה?</span></div>
+      <div class="question-item"><span class="q-icon">💬</span><span>כיצד מילות קישור עוזרות לקורא להבין את הפסקה?</span></div>
+      <div class="question-item"><span class="q-icon">💬</span><span>מה ההבדל בין מסקנה לנימוק?</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

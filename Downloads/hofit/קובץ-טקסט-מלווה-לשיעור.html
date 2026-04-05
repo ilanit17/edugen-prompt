@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>קובץ טקסט מלווה לשיעור</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      direction: rtl;
+      background: #f0f7fa;
+      color: #1f2937;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #0b7492 0%, #0e9fc0 100%);
+      border-radius: 20px;
+      padding: 32px 36px;
+      color: white;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 32px rgba(11,116,146,0.25);
+    }
+
+    .header-card .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 30px;
+      padding: 4px 16px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .header-card h1 {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .header-card .subtitle {
+      font-size: 15px;
+      opacity: 0.88;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .meta-chip {
+      background: white;
+      border: 1px solid #d1e9f0;
+      border-radius: 30px;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: #0b7492;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(11,116,146,0.08);
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 30px 36px;
+      box-shadow: 0 4px 20px rgba(15,23,42,0.07);
+      margin-bottom: 24px;
+      border: 1px solid #e2eff4;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b7492;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2eff4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2 .icon {
+      width: 32px;
+      height: 32px;
+      background: #e8f6fb;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .text-body {
+      font-size: 17px;
+      line-height: 2;
+      color: #1f2937;
+    }
+
+    .text-body p {
+      margin-bottom: 18px;
+    }
+
+    .text-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .highlight-box {
+      background: #e8f6fb;
+      border-right: 4px solid #0b7492;
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+      font-size: 16px;
+      color: #0b5a70;
+      font-weight: 500;
+    }
+
+    .structure-labels {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .structure-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: #f8fbfd;
+      border: 1px solid #e2eff4;
+    }
+
+    .structure-item .label-badge {
+      min-width: 80px;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .label-badge.claim { background: #0b7492; }
+    .label-badge.reason { background: #2563eb; }
+    .label-badge.evidence { background: #7c3aed; }
+    .label-badge.conclusion { background: #0f766e; }
+
+    .structure-item .item-text {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #374151;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .vocab-item {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+
+    .vocab-item .word {
+      font-weight: 700;
+      color: #0b7492;
+      font-size: 15px;
+    }
+
+    .vocab-item .meaning {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header-card">
+    <div class="badge">כיתה ה | הבעה בכתב | סוגות כתיבה</div>
+    <h1>קובץ טקסט מלווה לשיעור</h1>
+    <div class="subtitle">מיומנות: כתיבת פסקת טיעון | נושא: השלמת לימודים בחופשת הקיץ לאחר ביטול לימודים בזמן מלחמת "שאגת הארי"</div>
+  </div>
+
+  <div class="meta-row">
+    <div class="meta-chip">קהל יעד: כיתה ה</div>
+    <div class="meta-chip">רמת ביצוע: בינונית</div>
+    <div class="meta-chip">ללא ניקוד</div>
+    <div class="meta-chip">שלב: הקניה מפורשת</div>
+  </div>
+
+  <!-- הטקסט המרכזי -->
+  <div class="card">
+    <h2><span class="icon">📄</span> הטקסט המלווה לשיעור</h2>
+    <div class="text-body">
+      <p>
+        מלחמת "שאגת הארי" פרצה בעצם שגרת הלימודים ושינתה את חייהם של אלפי ילדים ובני נוער. לאורך שבועות ארוכים בוטלו הלימודים ובתי הספר עמדו שוממים. כעת, כשהסכנה רחקה ומנוחת הקיץ הגיעה, עולה שאלה חשובה: האם יש להשלים בחופשת הקיץ את הפערים שנוצרו בלימודים?
+      </p>
+      <p>
+        לדעתי, התשובה ברורה וחד-משמעית: כן. על ילדים, הורים ומערכת החינוך לפעול יחד ולנצל את חופשת הקיץ לצורך השלמה ושיקום לימודי.
+      </p>
+      <p>
+        הסיבה הראשונה והמרכזית היא שמחקרים חינוכיים מראים כי נסיגה ברצף הלמידה גורמת לפגיעה מצטברת שאינה מתוקנת מעצמה. תלמיד שהחמיץ שבועות של חומר חדש יתקשה לבנות על בסיס חסר. ממש כמו בית שנבנה ללא יסודות — גם הידע עלול לקרוס ולהתפורר. השלמת הלימודים בקיץ מאפשרת לשקם את הבסיס לפני תחילת השנה הבאה.
+      </p>
+      <p>
+        הסיבה השנייה נוגעת לביטחון העצמי של הילד. ילד שנכנס לכיתה ה-6 עם פערים ידועים מרגיש חסר ביטחון, מהסס ולעתים אף מתבייש. לעומת זאת, ילד שהשלים את הנדרש ייכנס לשנה החדשה בראש מורם ובלב פתוח. ההצלחה הלימודית מזינה את עצמה: ביטחון מוביל לניסיון, ניסיון מוביל לרכישת מיומנות, ומיומנות מביאה להצלחה נוספת.
+      </p>
+      <p>
+        הסיבה השלישית היא שאין הכרח שלימודי הקיץ יהיו שעמומים. ניתן לשלב אותם עם פעילויות מגוונות ומהנות — סדנאות כתיבה, חוגים לימודיים, קבוצות חברים ואפילו פרויקטים יצירתיים. כך לא יחוש הילד שהקיץ "נגנב" ממנו, אלא שהוא נוצל בצורה נבונה ומאוזנת.
+      </p>
+      <p>
+        לסיכום, ההשקעה בהשלמת לימודים בקיץ היא השקעה בעתידם של ילדינו. זוהי הזדמנות לא לוותר על מה שנגנב, לא להרים ידיים, ולהוכיח לילדינו שגם במצבי חירום — הלמידה לא נפסקת. ילד שישלים את פערי הלמידה בקיץ ייצא לשנת הלימודים הבאה עם ביטחון עצמי, מוכנות ורצון ללמוד — ואלה הם המתנה הגדולה ביותר שאנחנו, כחברה, יכולים לתת לו.
+      </p>
+    </div>
+  </div>
+
+  <!-- מבנה פסקת הטיעון בטקסט -->
+  <div class="card">
+    <h2><span class="icon">🔍</span> מבנה פסקת הטיעון בטקסט</h2>
+    <div class="note" style="margin-bottom:18px;">
+      בצעו את הקריאה הבאה: קראו את הטקסט ושימו לב כיצד הוא בנוי. כל חלק ממלא תפקיד!
+    </div>
+    <div class="structure-labels">
+      <div class="structure-item">
+        <span class="label-badge claim">טענה</span>
+        <span class="item-text">לדעתי, התשובה ברורה וחד-משמעית: כן. על ילדים, הורים ומערכת החינוך לפעול יחד ולנצל את חופשת הקיץ לצורך השלמה ושיקום לימודי.</span>
+      </div>
+      <div class="structure-item">
+        <span class="label-badge reason">נימוק 1</span>
+        <span class="item-text">מחקרים חינוכיים מראים כי נסיגה ברצף הלמידה גורמת לפגיעה מצטברת שאינה מתוקנת מעצמה. השלמת הלימודים בקיץ מאפשרת לשקם את הבסיס.</span>
+      </div>
+      <div class="structure-item">
+        <span class="label-badge reason">נימוק 2</span>
+        <span class="item-text">ילד שהשלים את הנדרש ייכנס לשנה החדשה בראש מורם ובלב פתוח. הביטחון העצמי מזין את ההצלחה הלימודית.</span>
+      </div>
+      <div class="structure-item">
+        <span class="label-badge reason">נימוק 3</span>
+        <span class="item-text">ניתן לשלב את לימודי הקיץ עם פעילויות מגוונות ומהנות, כך שהילד לא יחוש שהקיץ "נגנב" ממנו.</span>
+      </div>
+      <div class="structure-item">
+        <span class="label-badge conclusion">מסקנה</span>
+        <span class="item-text">ילד שישלים את פערי הלמידה בקיץ ייצא לשנה הבאה עם ביטחון עצמי, מוכנות ורצון ללמוד — המתנה הגדולה ביותר שהחברה יכולה לתת לו.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- אוצר מילים -->
+  <div class="card">
+    <h2><span class="icon">📚</span> אוצר מילים מתוך הטקסט</h2>
+    <div class="vocab-grid">
+      <div class="vocab-item">
+        <div class="word">רצף לימודי</div>
+        <div class="meaning">המשך שוטף של לימודים ללא הפסקה</div>
+      </div>
+      <div class="vocab-item">
+        <div class="word">נסיגה אקדמית</div>
+        <div class="meaning">ירידה ברמה הלימודית</div>
+      </div>
+      <div class="vocab-item">
+        <div class="word">מצטברת</div>
+        <div class="meaning">שמתגברת ומתאספת עם הזמן</div>
+      </div>
+      <div class="vocab-item">
+        <div class="word">שיקום לימודי</div>
+        <div class="meaning">חזרה לרמה הנדרשת לאחר נסיגה</div>
+      </div>
+      <div class="vocab-item">
+        <div class="word">ביטחון עצמי</div>
+        <div class="meaning">תחושת יכולת ואמונה בעצמאות</div>
+      </div>
+      <div class="vocab-item">
+        <div class="word">חד-משמעית</div>
+        <div class="meaning">ברורה, ללא ספק</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
